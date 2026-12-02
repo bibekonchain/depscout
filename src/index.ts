@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import type { AuditReport, Severity } from './types.js';
 import { SEV_ORDER } from './types.js';
 import { Http } from './util/http.js';
@@ -28,7 +29,12 @@ export interface AuditOptions {
   timing?: Timing;
 }
 
-export const TOOL = 'dep-check 0.1.0';
+const VERSION: string = (() => {
+  try { return createRequire(import.meta.url)('../package.json').version ?? '0.0.0'; }
+  catch { return '0.0.0'; }
+})();
+
+export const TOOL = `dep-check ${VERSION}`;
 
 async function readJson(file: string): Promise<any | null> {
   try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return null; }
