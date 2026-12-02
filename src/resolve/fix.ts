@@ -94,17 +94,18 @@ async function cleanOnOsv(ctx: FixCtx, name: string, version: string): Promise<b
   if (!ctx.osv) return true;
   const res = await ctx.osv.queryBatch([{ name, version }]);
   const ids = res?.get(`${name}@${version}`) ?? [];
-  if (!ids.length) return true;
+  let affected = false;
   for (const id of ids) {
     const v = await ctx.osv.getVuln(id);
-    if (v && !v.withdrawn) {
-      for (const a of v.affected ?? []) if (a.package?.name) {
-        const l = ctx.vulnDb.get(a.package.name) ?? ctx.vulnDb.set(a.package.name, []).get(a.package.name)!;
-        if (!l.some((x) => x.id === v.id)) l.push(v);
-      }
+    if (!v || v.withdrawn) continue; // withdrawn advisories are not real findings
+    if (!isAffected(v, name, version)) continue;
+    affected = true;
+    for (const a of v.affected ?? []) if (a.package?.name) {
+      const l = ctx.vulnDb.get(a.package.name) ?? ctx.vulnDb.set(a.package.name, []).get(a.package.name)!;
+      if (!l.some((x) => x.id === v.id)) l.push(v);
     }
   }
-  return false;
+  return !affected;
 }
 
 async function findOverride(ctx: FixCtx, f: Finding, bad: Bad): Promise<OverrideOpt | null> {
