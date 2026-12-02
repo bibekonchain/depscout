@@ -8,6 +8,7 @@ import { renderMarkdown } from './report/markdown.js';
 import { renderHtml } from './report/html.js';
 import { printSummary } from './report/terminal.js';
 import { setQuiet } from './util/log.js';
+import { formatTiming, Timing } from './util/timing.js';
 import type { Severity } from './types.js';
 
 const list = (v: string, prev: string[] = []) => [...prev, ...v.split(',').map((s) => s.trim()).filter(Boolean)];
@@ -29,15 +30,18 @@ const program = new Command()
   .option('--no-alternatives', 'skip the drop-in alternative search')
   .option('--offline', 'skip every network call (lockfile + source scan only)')
   .option('-q, --quiet', 'only print the final summary')
+  .addOption(new Option('--timing', 'print per-phase durations to stderr').hideHelp())
   .addOption(new Option('--fail-on <level>', 'exit 1 if a vulnerability at/above this severity exists').choices(['critical', 'high', 'medium', 'low', 'none']).default('high'));
 
 async function main() {
   const o = program.parse().opts();
   setQuiet(!!o.quiet);
+  const timing = new Timing(!!o.timing);
   const cwd = path.resolve(o.cwd);
   const report = await runAudit({
     cwd, offline: !!o.offline, maxAgeYears: Number(o.maxAge), concurrency: Number(o.concurrency),
     ignore: o.ignore, exclude: o.exclude, maxRoots: Number(o.maxRoots), alternatives: o.alternatives !== false, allAbandoned: !!o.allAbandoned,
+    timing,
   });
 
   const mdPath = path.resolve(cwd, o.out);
@@ -48,6 +52,7 @@ async function main() {
   if (o.html) { await fs.writeFile(`${base}.html`, renderHtml(report)); written.push(path.relative(cwd, `${base}.html`)); }
 
   printSummary(report, written);
+  if (timing.enabled) console.error('\n' + formatTiming(timing));
   const level = String(o.failOn).toUpperCase() as Severity | 'NONE';
   if (exceeds(report, level === 'NONE' ? 'none' : level)) {
     console.error(pc.red(`✖ vulnerabilities at or above "${o.failOn}" found (use --fail-on none to disable).`));

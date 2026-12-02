@@ -5,6 +5,7 @@ import { OsvClient, fixedVersionsFor, severityOf, type OsvVuln } from '../api/os
 import { Registry, type Slim } from '../api/registry.js';
 import { mapLimit } from '../util/http.js';
 import { info, progress } from '../util/log.js';
+import { Timing } from '../util/timing.js';
 
 export interface RiskData {
   findings: Finding[];
@@ -28,8 +29,9 @@ function vulnToIssue(v: OsvVuln, name: string): Issue {
 export async function analyzeRisk(
   graph: Graph,
   clients: { osv: OsvClient | null; registry: Registry | null },
-  opts: { maxAgeYears: number },
+  opts: { maxAgeYears: number; timing?: Timing },
 ): Promise<RiskData> {
+  const T = opts.timing ?? new Timing(false);
   const pkgs = new Map<string, { name: string; version: string; ids: string[] }>();
   const totals = { prod: 0, dev: 0 };
   for (const n of graph.nodes.values()) {
@@ -45,13 +47,13 @@ export async function analyzeRisk(
   let osvOk = false;
   if (clients.osv) {
     info(`Checking ${pkgs.size} package versions against OSV.dev…`);
-    const res = await clients.osv.queryBatch([...pkgs.values()].map((p) => ({ name: p.name, version: p.version })));
+    const res = await T.time('OSV', () => clients.osv!.queryBatch([...pkgs.values()].map((p) => ({ name: p.name, version: p.version }))));
     if (res) {
       osvOk = true;
       for (const [k, ids] of res) idsByPkg.set(k, ids);
       const unique = [...new Set([...idsByPkg.values()].flat())];
       const osv = clients.osv;
-      const details = await mapLimit(unique, 8, (id) => osv.getVuln(id), (d, t) => progress('advisories', d, t));
+      const details = await T.time('OSV', () => mapLimit(unique, 8, (id) => osv.getVuln(id), (d, t) => progress('advisories', d, t)));
       for (const v of details) {
         if (!v || v.withdrawn) continue;
         byId.set(v.id, v);
@@ -69,7 +71,7 @@ export async function analyzeRisk(
     const reg = clients.registry;
     const names = [...new Set([...pkgs.values()].map((p) => p.name))];
     info(`Fetching registry metadata for ${names.length} packages…`);
-    const res = await mapLimit(names, 16, (n) => reg.get(n), (d, t) => progress('registry', d, t));
+    const res = await T.time('registry', () => mapLimit(names, 16, (n) => reg.get(n), (d, t) => progress('registry', d, t)));
     names.forEach((n, i) => slims.set(n, res[i]));
   }
 

@@ -13,6 +13,7 @@ import { analyzeRisk } from './risk/analyze.js';
 import { findRedundantOverrides } from './risk/overrides.js';
 import { resolveFindings } from './resolve/fix.js';
 import { computeScore, computeSplit } from './report/score.js';
+import { Timing } from './util/timing.js';
 
 export interface AuditOptions {
   cwd: string;
@@ -24,6 +25,7 @@ export interface AuditOptions {
   maxRoots: number;
   alternatives: boolean;
   allAbandoned: boolean;
+  timing?: Timing;
 }
 
 export const TOOL = 'dep-check 0.1.0';
@@ -33,6 +35,7 @@ async function readJson(file: string): Promise<any | null> {
 }
 
 export async function runAudit(o: AuditOptions): Promise<AuditReport> {
+  const T = o.timing ?? new Timing(false);
   const pkg = await readJson(path.join(o.cwd, 'package.json'));
   if (!pkg) throw new Error(`No readable package.json in ${o.cwd}`);
   const lock = await readJson(path.join(o.cwd, 'package-lock.json'));
@@ -50,7 +53,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   const depsdev = o.offline ? null : new DepsDev(http);
 
   info('Scanning source files for imports…');
-  const scan = await scanProject(o.cwd, pkg, graph, { ignore: o.ignore, exclude: o.exclude });
+  const scan = await T.time('scan', () => scanProject(o.cwd, pkg, graph, { ignore: o.ignore, exclude: o.exclude }));
 
   let findings: AuditReport['resolutions'] = [];
   let split = computeSplit([], { prod: 0, dev: 0 });
@@ -60,7 +63,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   const commands: string[] = [];
 
   if (graph) {
-    const risk = await analyzeRisk(graph, { osv, registry }, { maxAgeYears: o.maxAgeYears });
+    const risk = await analyzeRisk(graph, { osv, registry }, { maxAgeYears: o.maxAgeYears, timing: T });
     if (!o.offline && !risk.osvOk) warnings.push('OSV.dev was unreachable: vulnerability results are incomplete.');
     redundant = findRedundantOverrides(graph, pkg);
     split = computeSplit(risk.findings, risk.totals);
@@ -72,11 +75,11 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     if (hidden > 0) warnings.push(`${hidden} transitive package(s) flagged only as "no release in ${o.maxAgeYears}+ years" are counted in the stats but not listed; use --all-abandoned to include them.`);
     if (actionable.length) {
       info(`Resolving fixes for ${actionable.length} flagged packages…`);
-      findings = await resolveFindings(actionable, {
+      findings = await T.time('resolve', () => resolveFindings(actionable, {
         unused: new Set(scan.unused.map((u) => u.name)),
         graph, registry, osv, depsdev, vulnDb: risk.vulnDb,
         opts: { maxRoots: o.maxRoots, alternatives: o.alternatives && !o.offline, maxAgeYears: o.maxAgeYears },
-      });
+      }));
     }
     for (const r of findings) {
       const e = r.recommendation.overrideEntry;
