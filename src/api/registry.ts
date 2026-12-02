@@ -50,7 +50,7 @@ export class Registry {
     for (const v of versions) {
       const m = raw.versions[v];
       if (m?.deprecated) deprecated[v] = String(m.deprecated);
-      if (keepDeps) deps[v] = { ...(m?.dependencies ?? {}), ...(m?.optionalDependencies ?? {}) };
+      if (keepDeps) deps[v] = { ...(m?.dependencies ?? {}), ...(m?.optionalDependencies ?? {}), ...(m?.peerDependencies ?? {}) };
     }
     const stable = versions.filter((v) => semver.valid(v) && !semver.prerelease(v)).sort(semver.compare);
     return { name, latest: raw['dist-tags']?.latest, modified: raw.modified, versions, stable, deprecated, deps: keepDeps ? deps : undefined };

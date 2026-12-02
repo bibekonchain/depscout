@@ -114,6 +114,8 @@ export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o:
   const isUsed = (dep: string): boolean => {
     if (used.has(dep) || ignore.has(dep)) return true;
     if (pkg.peerDependencies?.[dep]) return true;
+    // A dependency is required at runtime when another installed package lists it as a peer.
+    if (graph?.peers.has(dep)) return true;
     const t = typesTarget(dep);
     if (t && (used.has(t) || ignore.has(t))) return true;
     if (dep === '@types/node' && (nodeBuiltin || hasTs)) return true;

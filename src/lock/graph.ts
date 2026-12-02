@@ -17,6 +17,8 @@ export interface Graph {
   inn: Map<string, GEdge[]>;
   roots: Map<string, RootDep>; // keyed by node id
   byName: Map<string, GNode[]>;
+  /** Package names any installed package lists in peerDependencies. */
+  peers: Set<string>;
 }
 
 const nameFromPath = (p: string) => p.slice(p.lastIndexOf('node_modules/') + 'node_modules/'.length);
@@ -34,7 +36,9 @@ export function buildGraph(lock: any, pkg: any): Graph {
   }
   const nodes = new Map<string, GNode>();
   const links = new Map<string, string>();
+  const peers = new Set<string>();
   for (const [p, e] of Object.entries<any>(entries)) {
+    for (const n of Object.keys(e.peerDependencies ?? {})) peers.add(n);
     if (e.link && e.resolved) { links.set(p, e.resolved); continue; }
     const name = p === '' ? pkg.name ?? e.name ?? 'root' : e.name ?? nameFromPath(p);
     nodes.set(p, {
@@ -94,5 +98,6 @@ export function buildGraph(lock: any, pkg: any): Graph {
     n.scope = prod.has(n.id) ? 'prod' : 'dev';
     (byName.get(n.name) ?? byName.set(n.name, []).get(n.name)!).push(n);
   }
-  return { nodes, out, inn, roots, byName };
+  for (const n of Object.keys(pkg.peerDependencies ?? {})) peers.add(n);
+  return { nodes, out, inn, roots, byName, peers };
 }
