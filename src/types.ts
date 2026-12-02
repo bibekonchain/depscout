@@ -44,6 +44,8 @@ export interface Recommendation {
   target?: string;
   overrideEntry?: { key: string; value: string };
   major?: boolean;
+  /** Safe to run without review: remove, lockfile refresh, or an in-range upgrade. */
+  safe?: boolean;
   others: string[]; // other options considered
   alternatives?: AlternativeCandidate[];
 }
@@ -91,4 +93,5 @@ export interface AuditReport {
   resolutions: Resolution[];
   overridesSnippet: Record<string, string>;
   commands: string[];
+  needsReview: string[];
 }

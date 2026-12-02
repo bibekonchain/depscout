@@ -29,6 +29,8 @@ code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:12px}.sc
 <h2>Redundant overrides (${r.redundantOverrides.length})</h2>${r.redundantOverrides.length ? `<ul>${r.redundantOverrides.map((o) => `<li><code>${esc(o.key)}: ${esc(o.spec)}</code> — ${o.status}: ${esc(o.reason)}</li>`).join('')}</ul>` : '<p>None ✅</p>'}
 <h2>Vulnerability &amp; deprecation resolution</h2>
 <div class="scroll"><table><tr><th>Package</th><th>Scope</th><th>Issue</th><th>Root → leaf path</th><th>Recommended fix</th><th>How it solves the issue</th></tr>${rows}</table></div>
+${r.commands.length ? `<h2>Quick commands (safe)</h2><p class="muted">Remove unused packages, refresh the lockfile, or apply in-range upgrades.</p><pre><code>${esc(r.commands.join('\n'))}</code></pre>` : ''}
+${r.needsReview.length ? `<h2>Needs review</h2><p class="muted">These change versions across ranges or replace packages. Review the diff and run your tests before applying.</p><pre><code>${esc(r.needsReview.join('\n'))}</code></pre>` : ''}
 ${Object.keys(r.overridesSnippet).length ? `<h2>Suggested overrides</h2><pre><code>${esc(JSON.stringify({ overrides: r.overridesSnippet }, null, 2))}</code></pre>` : ''}
 ${r.meta.warnings.length ? `<h2>Notes</h2><ul>${r.meta.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
 </body></html>`;

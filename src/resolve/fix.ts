@@ -163,7 +163,7 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
 
       if (ctx.unused.has(root.name)) {
         opts.push({
-          type: 'remove', rank: 0, others: [], target: root.name,
+          type: 'remove', rank: 0, others: [], target: root.name, safe: true,
           title: `Remove unused ${root.name}`,
           command: `npm uninstall ${root.name}`,
           explanation: hops.length
@@ -176,7 +176,7 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
         const entry = { key: multiMajor ? `${f.name}@${majorRange(f.version)}` : f.name, value: `^${ovr.version}` };
         if (ovr.blockers.length === 0) {
           opts.push({
-            type: 'refresh', rank: 1, others: [], target: `${f.name}@${ovr.version}`, major: ovr.major,
+            type: 'refresh', rank: 1, others: [], target: `${f.name}@${ovr.version}`, major: ovr.major, safe: true,
             title: `Refresh lockfile → ${f.name}@${ovr.version}`,
             command: `npm update ${f.name}`,
             explanation: `All dependents already accept ${f.name}@${ovr.version}, so only the lockfile is stale. Updating moves ${f.version} → ${ovr.version}, which ${fixText(f)}.`,
@@ -200,8 +200,9 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
           : direct
             ? `${root.name}@${up.version} ${fixText(f)}.`
             : `${root.name}@${up.version} resolves ${f.name}@${up.leafVersion} through the same path, which ${fixText(f)}.`;
+        const safe = up.inRange && !up.major;
         opts.push({
-          type: 'upgrade', rank: up.inRange && !up.major ? 2 : 4, others: [], target: `${root.name}@${up.version}`, major: up.major,
+          type: 'upgrade', rank: safe ? 2 : 4, others: [], target: `${root.name}@${up.version}`, major: up.major, safe,
           title: `Upgrade ${root.name} → ${up.version}${up.major ? ' (major)' : ''}`,
           command: up.inRange ? `npm update ${root.name}` : `npm install ${dev}${root.name}@${up.version}`,
           explanation: how + (up.major ? ' Major bump: check the changelog for breaking changes.' : ''),

@@ -67,6 +67,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   let redundant: AuditReport['redundantOverrides'] = [];
   const snippet: Record<string, string> = {};
   const commands: string[] = [];
+  const needsReview: string[] = [];
 
   if (graph) {
     const risk = await analyzeRisk(graph, { osv, registry }, { maxAgeYears: o.maxAgeYears, timing: T });
@@ -97,20 +98,21 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   }
 
   if (scan.unused.length) commands.push(`npm uninstall ${scan.unused.map((u) => u.name).join(' ')}`);
-  for (const p of scan.phantom) commands.push(p.command);
-  if (Object.keys(snippet).length) commands.push('# after adding the suggested "overrides" block to package.json:', 'npm install');
-  const seen = new Set<string>();
+  // Only low-risk fixes go in Quick commands; everything else is surfaced under "Needs review".
   for (const r of findings) {
     const rec = r.recommendation;
-    if (['refresh', 'upgrade', 'alternative'].includes(rec.type) && !seen.has(rec.command)) { seen.add(rec.command); commands.push(rec.command); }
+    if (!rec.command || rec.command === '—') continue;
+    const bucket = rec.safe ? commands : needsReview;
+    if (!bucket.includes(rec.command)) bucket.push(rec.command);
   }
+  if (Object.keys(snippet).length) needsReview.push('# add the suggested "overrides" block to package.json, then run: npm install');
   for (const w of http.failures.keys()) warnings.push(`Some requests to ${w} failed after retries; related results may be incomplete.`);
   if (graph) warnings.push('Abandonment uses the registry "modified" timestamp (a lower bound on last publish) and deprecation uses the installed version; upgrade/override simulations resolve the latest versions allowed by each declared range.');
 
   return {
     meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, warnings, filesScanned: scan.filesScanned },
     score, split, unused: scan.unused, phantom: scan.phantom, redundantOverrides: redundant,
-    resolutions: findings, overridesSnippet: snippet, commands,
+    resolutions: findings, overridesSnippet: snippet, commands, needsReview,
   };
 }
 

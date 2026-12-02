@@ -69,7 +69,10 @@ export function renderMarkdown(r: AuditReport): string {
   if (Object.keys(r.overridesSnippet).length) {
     L.push('## Suggested `overrides` block', '', 'Merge into package.json, then run `npm install`:', '', '```json', JSON.stringify({ overrides: r.overridesSnippet }, null, 2), '```', '');
   }
-  if (r.commands.length) L.push('## Quick commands', '', '```sh', ...r.commands, '```', '');
+  if (r.commands.length) L.push('## Quick commands (safe)', '', 'These only remove unused packages, refresh the lockfile, or apply in-range upgrades:', '', '```sh', ...r.commands, '```', '');
+  if (r.needsReview.length) {
+    L.push('## Needs review', '', '> ⚠️ These change versions across ranges or replace packages. Review the diff and run your tests before applying.', '', '```sh', ...r.needsReview, '```', '');
+  }
   if (r.meta.warnings.length) L.push('## Notes', '', ...r.meta.warnings.map((w) => `- ${w}`), '');
   L.push(`_Scanned ${r.meta.filesScanned} source/config files._`, '');
   return L.join('\n');
