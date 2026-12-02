@@ -1,6 +1,6 @@
 {
   "name": "@bibek_kunwar/depscout",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Dependency auditor that finds what `npm audit` misses: unused/phantom deps, deep transitive CVEs, deprecated/abandoned packages, redundant overrides, and concrete fixes.",
   "type": "module",
   "bin": {
@@ -11,6 +11,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "engines": {
@@ -26,11 +27,15 @@
   "keywords": [
     "dependencies",
     "audit",
+    "security",
     "npm",
+    "pnpm",
+    "yarn",
     "osv",
     "unused",
     "phantom",
-    "overrides"
+    "overrides",
+    "cli"
   ],
   "license": "MIT",
   "dependencies": {

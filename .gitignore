@@ -1,4 +1,5 @@
 node_modules
 dist
-dependency-audit-report.*
 *.tgz
+dependency-audit-report.*
+sample-report.md
