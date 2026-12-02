@@ -1,0 +1,106 @@
+import semver from 'semver';
+import type { Graph } from '../lock/graph.js';
+import type { Finding, Issue } from '../types.js';
+import { OsvClient, fixedVersionsFor, severityOf, type OsvVuln } from '../api/osv.js';
+import { Registry, type Slim } from '../api/registry.js';
+import { mapLimit } from '../util/http.js';
+import { info, progress } from '../util/log.js';
+
+export interface RiskData {
+  findings: Finding[];
+  vulnDb: Map<string, OsvVuln[]>; // package name -> advisories seen
+  osvOk: boolean;
+  totals: { prod: number; dev: number };
+}
+
+const truncate = (s: string, n = 160) => { const one = s.replace(/\s+/g, ' ').trim(); return one.length > n ? one.slice(0, n - 1) + '…' : one; };
+
+function vulnToIssue(v: OsvVuln, name: string): Issue {
+  const cve = v.aliases?.find((a) => a.startsWith('CVE-'));
+  return {
+    kind: 'vuln', id: cve ?? v.id, severity: severityOf(v),
+    summary: truncate(v.summary ?? v.details?.split('\n')[0] ?? v.id),
+    fixedVersions: fixedVersionsFor(v, name),
+    url: `https://osv.dev/vulnerability/${v.id}`,
+  };
+}
+
+export async function analyzeRisk(
+  graph: Graph,
+  clients: { osv: OsvClient | null; registry: Registry | null },
+  opts: { maxAgeYears: number },
+): Promise<RiskData> {
+  const pkgs = new Map<string, { name: string; version: string; ids: string[] }>();
+  const totals = { prod: 0, dev: 0 };
+  for (const n of graph.nodes.values()) {
+    if (n.id === '' || n.workspace || !semver.valid(n.version)) continue;
+    totals[n.scope]++;
+    const key = `${n.name}@${n.version}`;
+    (pkgs.get(key) ?? pkgs.set(key, { name: n.name, version: n.version, ids: [] }).get(key)!).ids.push(n.id);
+  }
+
+  const vulnDb = new Map<string, OsvVuln[]>();
+  const byId = new Map<string, OsvVuln>();
+  const idsByPkg = new Map<string, string[]>();
+  let osvOk = false;
+  if (clients.osv) {
+    info(`Checking ${pkgs.size} package versions against OSV.dev…`);
+    const res = await clients.osv.queryBatch([...pkgs.values()].map((p) => ({ name: p.name, version: p.version })));
+    if (res) {
+      osvOk = true;
+      for (const [k, ids] of res) idsByPkg.set(k, ids);
+      const unique = [...new Set([...idsByPkg.values()].flat())];
+      const osv = clients.osv;
+      const details = await mapLimit(unique, 8, (id) => osv.getVuln(id), (d, t) => progress('advisories', d, t));
+      for (const v of details) {
+        if (!v || v.withdrawn) continue;
+        byId.set(v.id, v);
+        for (const a of v.affected ?? []) {
+          if (a.package?.ecosystem !== 'npm' || !a.package.name) continue;
+          const list = vulnDb.get(a.package.name) ?? vulnDb.set(a.package.name, []).get(a.package.name)!;
+          if (!list.some((x) => x.id === v.id)) list.push(v);
+        }
+      }
+    }
+  }
+
+  const slims = new Map<string, Slim | null>();
+  if (clients.registry) {
+    const reg = clients.registry;
+    const names = [...new Set([...pkgs.values()].map((p) => p.name))];
+    info(`Fetching registry metadata for ${names.length} packages…`);
+    const res = await mapLimit(names, 16, (n) => reg.get(n), (d, t) => progress('registry', d, t));
+    names.forEach((n, i) => slims.set(n, res[i]));
+  }
+
+  const findings: Finding[] = [];
+  for (const [key, p] of pkgs) {
+    const issues: Issue[] = [];
+    const seen = new Set<string>();
+    for (const id of idsByPkg.get(key) ?? []) {
+      const v = byId.get(id);
+      if (!v) continue;
+      const issue = vulnToIssue(v, p.name);
+      if (seen.has(issue.id)) continue;
+      seen.add(issue.id);
+      issues.push(issue);
+    }
+    const slim = slims.get(p.name);
+    const first = graph.nodes.get(p.ids[0])!;
+    const dep = first.deprecated ?? slim?.deprecated[p.version];
+    if (dep) issues.push({ kind: 'deprecated', id: 'deprecated', severity: 'MEDIUM', summary: truncate(dep), fixedVersions: [] });
+    if (slim?.modified) {
+      const years = (Date.now() - Date.parse(slim.modified)) / (365.25 * 864e5);
+      if (years >= opts.maxAgeYears) {
+        issues.push({
+          kind: 'abandoned', id: 'abandoned', severity: 'LOW', fixedVersions: [],
+          summary: `No release or metadata change since ${slim.modified.slice(0, 10)} (${years.toFixed(1)} years)`,
+        });
+      }
+    }
+    if (!issues.length) continue;
+    const scope = p.ids.some((id) => graph.nodes.get(id)!.scope === 'prod') ? 'prod' : 'dev';
+    findings.push({ key, name: p.name, version: p.version, scope, nodeIds: p.ids, issues });
+  }
+  return { findings, vulnDb, osvOk, totals };
+}

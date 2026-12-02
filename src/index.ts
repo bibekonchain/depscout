@@ -1,0 +1,113 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import type { AuditReport, Severity } from './types.js';
+import { SEV_ORDER } from './types.js';
+import { Http } from './util/http.js';
+import { info, warn } from './util/log.js';
+import { OsvClient } from './api/osv.js';
+import { Registry } from './api/registry.js';
+import { DepsDev } from './api/depsdev.js';
+import { buildGraph } from './lock/graph.js';
+import { scanProject } from './scan/index.js';
+import { analyzeRisk } from './risk/analyze.js';
+import { findRedundantOverrides } from './risk/overrides.js';
+import { resolveFindings } from './resolve/fix.js';
+import { computeScore, computeSplit } from './report/score.js';
+
+export interface AuditOptions {
+  cwd: string;
+  offline: boolean;
+  maxAgeYears: number;
+  concurrency: number;
+  ignore: string[];
+  exclude: string[];
+  maxRoots: number;
+  alternatives: boolean;
+  allAbandoned: boolean;
+}
+
+export const TOOL = 'dep-check 0.1.0';
+
+async function readJson(file: string): Promise<any | null> {
+  try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return null; }
+}
+
+export async function runAudit(o: AuditOptions): Promise<AuditReport> {
+  const pkg = await readJson(path.join(o.cwd, 'package.json'));
+  if (!pkg) throw new Error(`No readable package.json in ${o.cwd}`);
+  const lock = await readJson(path.join(o.cwd, 'package-lock.json'));
+  const warnings: string[] = [];
+
+  let graph = null;
+  if (lock) {
+    try { graph = buildGraph(lock, pkg); } catch (e) { warnings.push((e as Error).message); }
+  } else warnings.push('No package-lock.json found: vulnerability tracing, deprecation and override checks were skipped (run `npm install` first).');
+
+  const c = Math.max(1, o.concurrency);
+  const http = new Http({ 'registry.npmjs.org': c, 'api.osv.dev': Math.max(2, Math.ceil(c / 3)), 'api.deps.dev': Math.max(2, Math.ceil(c / 2)) });
+  const osv = o.offline ? null : new OsvClient(http);
+  const registry = o.offline ? null : new Registry(http);
+  const depsdev = o.offline ? null : new DepsDev(http);
+
+  info('Scanning source files for imports…');
+  const scan = await scanProject(o.cwd, pkg, graph, { ignore: o.ignore, exclude: o.exclude });
+
+  let findings: AuditReport['resolutions'] = [];
+  let split = computeSplit([], { prod: 0, dev: 0 });
+  let score = computeScore([], scan.unused, scan.phantom, []);
+  let redundant: AuditReport['redundantOverrides'] = [];
+  const snippet: Record<string, string> = {};
+  const commands: string[] = [];
+
+  if (graph) {
+    const risk = await analyzeRisk(graph, { osv, registry }, { maxAgeYears: o.maxAgeYears });
+    if (!o.offline && !risk.osvOk) warnings.push('OSV.dev was unreachable: vulnerability results are incomplete.');
+    redundant = findRedundantOverrides(graph, pkg);
+    split = computeSplit(risk.findings, risk.totals);
+    score = computeScore(risk.findings, scan.unused, scan.phantom, redundant);
+    // Transitive packages that are merely "old" are counted in the stats but only expanded with --all-abandoned.
+    const actionable = risk.findings.filter((f) =>
+      o.allAbandoned || f.issues.some((i) => i.kind !== 'abandoned') || f.nodeIds.some((id) => graph!.roots.has(id)));
+    const hidden = risk.findings.length - actionable.length;
+    if (hidden > 0) warnings.push(`${hidden} transitive package(s) flagged only as "no release in ${o.maxAgeYears}+ years" are counted in the stats but not listed; use --all-abandoned to include them.`);
+    if (actionable.length) {
+      info(`Resolving fixes for ${actionable.length} flagged packages…`);
+      findings = await resolveFindings(actionable, {
+        unused: new Set(scan.unused.map((u) => u.name)),
+        graph, registry, osv, depsdev, vulnDb: risk.vulnDb,
+        opts: { maxRoots: o.maxRoots, alternatives: o.alternatives && !o.offline, maxAgeYears: o.maxAgeYears },
+      });
+    }
+    for (const r of findings) {
+      const e = r.recommendation.overrideEntry;
+      if (e) {
+        const prev = snippet[e.key];
+        if (!prev || e.value > prev) snippet[e.key] = e.value;
+      }
+    }
+  }
+
+  if (scan.unused.length) commands.push(`npm uninstall ${scan.unused.map((u) => u.name).join(' ')}`);
+  for (const p of scan.phantom) commands.push(p.command);
+  if (Object.keys(snippet).length) commands.push('# after adding the suggested "overrides" block to package.json:', 'npm install');
+  const seen = new Set<string>();
+  for (const r of findings) {
+    const rec = r.recommendation;
+    if (['refresh', 'upgrade', 'alternative'].includes(rec.type) && !seen.has(rec.command)) { seen.add(rec.command); commands.push(rec.command); }
+  }
+  for (const w of http.failures.keys()) warnings.push(`Some requests to ${w} failed after retries; related results may be incomplete.`);
+  if (graph) warnings.push('Abandonment uses the registry "modified" timestamp (a lower bound on last publish) and deprecation uses the installed version; upgrade/override simulations resolve the latest versions allowed by each declared range.');
+
+  return {
+    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, warnings, filesScanned: scan.filesScanned },
+    score, split, unused: scan.unused, phantom: scan.phantom, redundantOverrides: redundant,
+    resolutions: findings, overridesSnippet: snippet, commands,
+  };
+}
+
+export function exceeds(report: AuditReport, level: Severity | 'none'): boolean {
+  if (level === 'none') return false;
+  return report.resolutions.some((r) => r.issues.some((i) => i.kind === 'vuln' && SEV_ORDER[i.severity] >= SEV_ORDER[level]));
+}
+
+export { warn };

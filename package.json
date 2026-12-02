@@ -1,0 +1,48 @@
+{
+  "name": "@bibek_kunwar/depscout",
+  "version": "0.1.0",
+  "description": "Dependency auditor that finds what `npm audit` misses: unused/phantom deps, deep transitive CVEs, deprecated/abandoned packages, redundant overrides, and concrete fixes.",
+  "type": "module",
+  "bin": {
+    "dep-check": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/cli.js',0o755)\"",
+    "dev": "tsx src/cli.ts",
+    "check": "node dist/cli.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "dependencies",
+    "audit",
+    "npm",
+    "osv",
+    "unused",
+    "phantom",
+    "overrides"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0",
+    "oxc-parser": "^0.161.0",
+    "picocolors": "^1.1.0",
+    "semver": "^7.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/semver": "^7.5.8",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "author": "kunwarbibek"
+}

@@ -1,0 +1,94 @@
+export type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
+export type Scope = 'prod' | 'dev';
+export const SEV_ORDER: Record<Severity, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1, UNKNOWN: 0 };
+
+export interface Issue {
+  kind: 'vuln' | 'deprecated' | 'abandoned';
+  id: string; // CVE-…, GHSA-…, "deprecated", "abandoned"
+  severity: Severity;
+  summary: string;
+  fixedVersions: string[];
+  url?: string;
+}
+
+/** One flagged name@version (aggregated across every place it is installed). */
+export interface Finding {
+  key: string;
+  name: string;
+  version: string;
+  scope: Scope;
+  nodeIds: string[];
+  issues: Issue[];
+}
+
+export type FixType = 'remove' | 'refresh' | 'upgrade' | 'override' | 'alternative' | 'manual';
+
+export interface AlternativeCandidate {
+  name: string;
+  version: string;
+  score: number;
+  description?: string;
+  monthlyDownloads?: number;
+  lastPublish?: string;
+  depCount?: number;
+  depDepth?: number;
+  breakdown: { relevance: number; downloads: number; recency: number; depth: number };
+}
+
+export interface Recommendation {
+  type: FixType;
+  rank: number; // lower is better
+  title: string;
+  command: string;
+  explanation: string;
+  target?: string;
+  overrideEntry?: { key: string; value: string };
+  major?: boolean;
+  others: string[]; // other options considered
+  alternatives?: AlternativeCandidate[];
+}
+
+export interface Resolution {
+  name: string;
+  version: string;
+  scope: Scope;
+  issues: Issue[];
+  path: string[];
+  rootDep: string;
+  rootKind: string;
+  extraRoots: number;
+  recommendation: Recommendation;
+}
+
+export interface UnusedDep { name: string; section: string; range: string }
+export interface PhantomDep {
+  name: string;
+  files: string[];
+  fileCount: number;
+  devOnly: boolean;
+  installedVia: string[];
+  installedVersion?: string;
+  confidence: 'high' | 'low';
+  command: string;
+}
+export interface RedundantOverride { key: string; spec: string; status: 'redundant' | 'ineffective'; reason: string }
+
+export interface ScopeStats {
+  packages: number;
+  flagged: number;
+  vulns: Record<Severity, number>;
+  deprecated: number;
+  abandoned: number;
+}
+
+export interface AuditReport {
+  meta: { project: string; generatedAt: string; tool: string; offline: boolean; warnings: string[]; filesScanned: number };
+  score: { value: number; grade: string; breakdown: { label: string; penalty: number }[] };
+  split: { prod: ScopeStats; dev: ScopeStats };
+  unused: UnusedDep[];
+  phantom: PhantomDep[];
+  redundantOverrides: RedundantOverride[];
+  resolutions: Resolution[];
+  overridesSnippet: Record<string, string>;
+  commands: string[];
+}

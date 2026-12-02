@@ -1,0 +1,4 @@
+node_modules
+dist
+dependency-audit-report.*
+*.tgz

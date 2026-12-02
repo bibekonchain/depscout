@@ -1,0 +1,28 @@
+import pc from 'picocolors';
+import type { AuditReport, Severity } from '../types.js';
+
+const sevColor = (s: Severity, t: string) => (s === 'CRITICAL' || s === 'HIGH' ? pc.red(t) : s === 'MEDIUM' ? pc.yellow(t) : pc.dim(t));
+
+export function printSummary(r: AuditReport, files: string[]): void {
+  const sc = r.score.value >= 80 ? pc.green : r.score.value >= 50 ? pc.yellow : pc.red;
+  const out: string[] = ['', pc.bold(`Dependency health: ${sc(`${r.score.value}/100 (${r.score.grade})`)}`)];
+  for (const [label, s] of [['prod', r.split.prod], ['dev ', r.split.dev]] as const) {
+    out.push(`  ${pc.bold(label)}  ${s.packages} pkgs · ${s.flagged} flagged · ${pc.red(`${s.vulns.CRITICAL} crit`)} ${pc.red(`${s.vulns.HIGH} high`)} ${pc.yellow(`${s.vulns.MEDIUM} med`)} ${s.vulns.LOW} low · ${s.deprecated} deprecated · ${s.abandoned} abandoned`);
+  }
+  out.push('', `  unused: ${r.unused.length}   phantom: ${r.phantom.length}   redundant overrides: ${r.redundantOverrides.length}`);
+  if (r.unused.length) out.push(pc.dim(`  → npm uninstall ${r.unused.map((u) => u.name).join(' ')}`));
+  for (const p of r.phantom.slice(0, 5)) out.push(pc.dim(`  → ${p.command}`));
+  if (r.resolutions.length) {
+    out.push('', pc.bold('Top issues'));
+    for (const x of r.resolutions.slice(0, 8)) {
+      const top = [...x.issues].sort((a, b) => ['UNKNOWN', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].indexOf(b.severity) - ['UNKNOWN', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].indexOf(a.severity))[0];
+      out.push(`  ${sevColor(top.severity, top.kind === 'vuln' ? `${top.id} ${top.severity}` : top.kind)} ${pc.bold(`${x.name}@${x.version}`)} ${pc.dim(`[${x.scope}]`)}`);
+      out.push(pc.dim(`    ${x.path.join(' → ')}`));
+      out.push(`    ${pc.cyan('fix:')} ${x.recommendation.title}`);
+    }
+    if (r.resolutions.length > 8) out.push(pc.dim(`  …and ${r.resolutions.length - 8} more in the report`));
+  }
+  for (const w of r.meta.warnings) out.push(pc.yellow(`! ${w}`));
+  out.push('', ...files.map((f) => `${pc.green('✔')} wrote ${f}`), '');
+  console.log(out.join('\n'));
+}

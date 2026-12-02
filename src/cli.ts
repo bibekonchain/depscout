@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { Command, Option } from 'commander';
+import pc from 'picocolors';
+import { exceeds, runAudit, TOOL } from './index.js';
+import { renderMarkdown } from './report/markdown.js';
+import { renderHtml } from './report/html.js';
+import { printSummary } from './report/terminal.js';
+import { setQuiet } from './util/log.js';
+import type { Severity } from './types.js';
+
+const list = (v: string, prev: string[] = []) => [...prev, ...v.split(',').map((s) => s.trim()).filter(Boolean)];
+
+const program = new Command()
+  .name('dep-check')
+  .description('Audit package.json, package-lock.json and source code for what `npm audit` misses.')
+  .version(TOOL.split(' ')[1])
+  .option('-C, --cwd <dir>', 'project directory', process.cwd())
+  .option('-o, --out <file>', 'markdown report path', 'dependency-audit-report.md')
+  .option('--json', 'also write <out>.json')
+  .option('--html', 'also write <out>.html')
+  .option('--max-age <years>', 'flag packages with no release for this many years', '2')
+  .option('--concurrency <n>', 'max parallel registry requests', '12')
+  .option('--ignore <pkgs>', 'comma-separated packages to ignore in unused/phantom checks', list, [])
+  .option('--exclude <dirs>', 'comma-separated extra directories to skip while scanning', list, [])
+  .option('--max-roots <n>', 'max root dependencies analysed per flagged package', '6')
+  .option('--all-abandoned', 'list transitive packages that are only flagged as abandoned')
+  .option('--no-alternatives', 'skip the drop-in alternative search')
+  .option('--offline', 'skip every network call (lockfile + source scan only)')
+  .option('-q, --quiet', 'only print the final summary')
+  .addOption(new Option('--fail-on <level>', 'exit 1 if a vulnerability at/above this severity exists').choices(['critical', 'high', 'medium', 'low', 'none']).default('high'));
+
+async function main() {
+  const o = program.parse().opts();
+  setQuiet(!!o.quiet);
+  const cwd = path.resolve(o.cwd);
+  const report = await runAudit({
+    cwd, offline: !!o.offline, maxAgeYears: Number(o.maxAge), concurrency: Number(o.concurrency),
+    ignore: o.ignore, exclude: o.exclude, maxRoots: Number(o.maxRoots), alternatives: o.alternatives !== false, allAbandoned: !!o.allAbandoned,
+  });
+
+  const mdPath = path.resolve(cwd, o.out);
+  const base = mdPath.replace(/\.md$/i, '');
+  const written: string[] = [];
+  await fs.writeFile(mdPath, renderMarkdown(report)); written.push(path.relative(cwd, mdPath));
+  if (o.json) { await fs.writeFile(`${base}.json`, JSON.stringify(report, null, 2)); written.push(path.relative(cwd, `${base}.json`)); }
+  if (o.html) { await fs.writeFile(`${base}.html`, renderHtml(report)); written.push(path.relative(cwd, `${base}.html`)); }
+
+  printSummary(report, written);
+  const level = String(o.failOn).toUpperCase() as Severity | 'NONE';
+  if (exceeds(report, level === 'NONE' ? 'none' : level)) {
+    console.error(pc.red(`✖ vulnerabilities at or above "${o.failOn}" found (use --fail-on none to disable).`));
+    process.exitCode = 1;
+  }
+}
+
+main().catch((e) => { console.error(pc.red(`dep-check failed: ${e instanceof Error ? e.message : e}`)); process.exit(2); });
