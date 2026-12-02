@@ -16,9 +16,10 @@ export async function findAlternatives(
 ): Promise<AlternativeCandidate[]> {
   const own = await c.registry.search(name, 5);
   const self = own?.objects.find((o) => o.package.name === name)?.package;
-  const keywords = (self?.keywords ?? []).slice(0, 3);
-  const query = keywords.length ? keywords.join(' ') : (self?.description ?? '').split(/\s+/).slice(0, 6).join(' ');
-  if (!query) return [];
+  const own_kw = new Set(self?.keywords ?? []);
+  // Without source keywords we cannot judge relatedness; a description query surfaces unrelated packages.
+  if (!own_kw.size) return [];
+  const query = [...own_kw].slice(0, 3).join(' ');
   const res = await c.registry.search(query, 25);
   const objs = (res?.objects ?? []).filter((o) => o.package.name !== name && !o.package.name.startsWith('@types/'));
   if (!objs.length) return [];
@@ -26,18 +27,19 @@ export async function findAlternatives(
   const maxSearch = Math.max(...objs.map((o) => o.searchScore ?? 0), 1e-9);
   const dl = (o: (typeof objs)[number]) => o.downloads?.monthly ?? null;
   const maxLog = Math.max(...objs.map((o) => Math.log10(1 + (dl(o) ?? 0))), 1e-9);
-  const own_kw = new Set(self?.keywords ?? []);
 
   const pre = objs.map((o) => {
     const kw = new Set(o.package.keywords ?? []);
+    if (!kw.size) return null; // no keywords -> cannot establish overlap, skip
     const inter = [...kw].filter((k) => own_kw.has(k)).length;
-    const jacc = own_kw.size || kw.size ? inter / (own_kw.size + kw.size - inter || 1) : 0;
+    if (inter === 0) return null; // shares no keyword with the original -> unrelated
+    const jacc = inter / (own_kw.size + kw.size - inter || 1);
     const relevance = clamp(0.7 * ((o.searchScore ?? 0) / maxSearch) + 0.3 * jacc);
     const downloads = dl(o) !== null ? Math.log10(1 + dl(o)!) / maxLog : o.score?.detail?.popularity ?? 0.3;
     const months = o.package.date ? (Date.now() - Date.parse(o.package.date)) / MONTH : 36;
     const recency = clamp(1 - months / 36);
     return { o, relevance, downloads, recency, pre: 0.45 * relevance + 0.3 * downloads + 0.25 * recency };
-  }).filter((p) => p.relevance >= 0.35).sort((a, b) => b.pre - a.pre).slice(0, 8);
+  }).filter((p): p is NonNullable<typeof p> => p !== null && p.relevance >= 0.45).sort((a, b) => b.pre - a.pre).slice(0, 8);
 
   const out: AlternativeCandidate[] = [];
   for (const p of pre) {
