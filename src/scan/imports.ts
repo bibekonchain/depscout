@@ -29,6 +29,22 @@ function regexSpecs(src: string): string[] {
   return out;
 }
 
+// CSS/SCSS/Less at-rules that can point at a package: Tailwind v4 "@import"/"@plugin",
+// SCSS "@use"/"@forward", and Less/Sass references. Relative files/URLs are filtered by toPackageName.
+const CSS_AT = /@(?:import|use|forward|plugin|config|source)\b([^;{}]*)/g;
+const QUOTED = /(["'])([^"'\\]+)\1/g;
+const URL_BARE = /url\(\s*([^)'"\s]+)\s*\)/g;
+
+export function cssSpecs(src: string): string[] {
+  const out: string[] = [];
+  for (const m of src.matchAll(CSS_AT)) {
+    const body = m[1];
+    for (const q of body.matchAll(QUOTED)) out.push(q[2]);
+    for (const u of body.matchAll(URL_BARE)) out.push(u[1]);
+  }
+  return out;
+}
+
 const langOf = (f: string) => (/\.tsx$/.test(f) ? 'tsx' : /\.[cm]?ts$/.test(f) ? 'ts' : /\.jsx$/.test(f) ? 'jsx' : 'js');
 
 function literal(n: any): string | null {

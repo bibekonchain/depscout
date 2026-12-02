@@ -5,7 +5,7 @@ import type { Graph } from '../lock/graph.js';
 import type { PhantomDep, UnusedDep } from '../types.js';
 import { mapLimit } from '../util/http.js';
 import { progress } from '../util/log.js';
-import { BUILTINS, extractFromSource, toPackageName } from './imports.js';
+import { BUILTINS, cssSpecs, extractFromSource, toPackageName } from './imports.js';
 import { DEV_FILE_RE, jsonStrings, parseJsonc, walk, wordTokens, type ScanFile } from './files.js';
 
 export interface ScanResult { filesScanned: number; unused: UnusedDep[]; phantom: PhantomDep[] }
@@ -71,6 +71,7 @@ export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o:
     if (src.length > 2_000_000) return;
     const base = path.basename(f.rel);
     if (f.kind === 'script') { wordTokens(src).forEach((t) => tokens.add(t)); return; }
+    if (f.kind === 'style') { cssSpecs(src).forEach((s) => note(s, f.rel)); return; }
     if (/\.(?:[cm]?[jt]sx?|vue|svelte|astro|mdx)$/.test(base)) {
       if (/\.[cm]?tsx?$/.test(base)) hasTs = true;
       const r = await extractFromSource(f.rel, src, f.kind === 'config');

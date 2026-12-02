@@ -1,12 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export type FileKind = 'code' | 'config' | 'script';
+export type FileKind = 'code' | 'config' | 'script' | 'style';
 export interface ScanFile { abs: string; rel: string; kind: FileKind }
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', 'out', 'tmp', '.git', '.next', '.nuxt', '.svelte-kit', '.turbo', '.cache', '.output', '.vercel', '.parcel-cache']);
 const ALLOWED_DOT_DIRS = new Set(['.husky', '.github', '.storybook', '.config']);
 const CODE_RE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro|mdx)$/;
+const STYLE_RE = /\.(?:css|scss|sass|less|pcss|postcss)$/i;
 const CONFIGISH_RE = /^(?:\.?(?:eslintrc|babelrc|prettierrc|stylelintrc|lintstagedrc|mocharc|nycrc|swcrc|commitlintrc|huskyrc|releaserc)(?:\.[a-z]+)?|(?:ts|js)config(?:\.[\w-]+)?\.json|\.?[\w-]*\.config\.[cm]?[jt]s|\.?[\w-]*\.config\.json)$/i;
 
 export const DEV_FILE_RE = /(^|\/)(test|tests|__tests__|__mocks__|spec|e2e|cypress|scripts|tools|\.storybook|stories|bench|benchmarks|docs|examples)(\/|$)|\.(test|spec|stories|e2e|bench)\.[cm]?[jt]sx?$|(^|\/)[^/]*\.config\.[cm]?[jt]s$|(^|\/)\.[^/]*rc(\.[cm]?[jt]s)?$/;
@@ -28,6 +29,7 @@ export async function walk(root: string, exclude: string[]): Promise<ScanFile[]>
         if (rel.startsWith('.husky/') || /^\.github\/.*\.(?:ya?ml|sh)$/.test(rel)) {
           out.push({ abs, rel, kind: 'script' });
         } else if (CODE_RE.test(e.name)) out.push({ abs, rel, kind: CONFIGISH_RE.test(e.name) ? 'config' : 'code' });
+        else if (STYLE_RE.test(e.name)) out.push({ abs, rel, kind: 'style' });
         else if (CONFIGISH_RE.test(e.name)) out.push({ abs, rel, kind: 'config' });
       }
     }
