@@ -1,4 +1,4 @@
-# dep-check
+# depscout
 
 Open-source CLI (TypeScript, Node ≥ 18.17, ESM) that audits `package.json`, `package-lock.json` and your source
 code for problems `npm audit` doesn't surface, and writes an actionable `dependency-audit-report.md`.
@@ -6,11 +6,10 @@ code for problems `npm audit` doesn't surface, and writes an actionable `depende
 ## Install & run
 
 ```sh
-# in the tool repo
-npm install && npm run build
-
 # in the project you want to audit
-npm install -D /path/to/dep-check        # or: npm install -D dep-check-audit  (once published)
+npm install -D @bibek_kunwar/depscout
+# or run once
+npx @bibek_kunwar/depscout
 ```
 
 Add to the audited project's `package.json`:
