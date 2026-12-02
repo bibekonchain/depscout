@@ -29,6 +29,7 @@ const program = new Command()
   .option('--all-abandoned', 'list transitive packages that are only flagged as abandoned')
   .option('--no-alternatives', 'skip the drop-in alternative search')
   .option('--offline', 'skip every network call (lockfile + source scan only)')
+  .option('--no-cache', 'disable the on-disk response and scan cache')
   .option('-q, --quiet', 'only print the final summary')
   .addOption(new Option('--timing', 'print per-phase durations to stderr').hideHelp())
   .addOption(new Option('--fail-on <level>', 'exit 1 if a vulnerability at/above this severity exists').choices(['critical', 'high', 'medium', 'low', 'none']).default('high'));
@@ -41,7 +42,7 @@ async function main() {
   const report = await runAudit({
     cwd, offline: !!o.offline, maxAgeYears: Number(o.maxAge), concurrency: Number(o.concurrency),
     ignore: o.ignore, exclude: o.exclude, maxRoots: Number(o.maxRoots), alternatives: o.alternatives !== false, allAbandoned: !!o.allAbandoned,
-    timing,
+    cache: o.cache !== false, timing,
   });
 
   const mdPath = path.resolve(cwd, o.out);

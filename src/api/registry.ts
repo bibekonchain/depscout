@@ -1,5 +1,6 @@
 import semver from 'semver';
 import type { Http } from '../util/http.js';
+import { TTL } from '../util/cache.js';
 
 const ACCEPT = 'application/vnd.npm.install-v1+json';
 
@@ -41,7 +42,7 @@ export class Registry {
 
   private async fetch(name: string, keepDeps: boolean): Promise<Slim | null> {
     const raw = await this.http.json<any>(`${this.base}/${encodeURIComponent(name)}`, {
-      headers: { accept: ACCEPT }, cache: false,
+      headers: { accept: ACCEPT }, cache: false, ttlMs: TTL.registry,
     });
     if (!raw?.versions) return null;
     const versions = Object.keys(raw.versions);
@@ -57,6 +58,8 @@ export class Registry {
   }
 
   search(text: string, size = 20): Promise<{ objects: SearchObject[] } | null> {
-    return this.http.json(`${this.base}/-/v1/search?text=${encodeURIComponent(text)}&size=${size}`);
+    return this.http.json(`${this.base}/-/v1/search?text=${encodeURIComponent(text)}&size=${size}`, {
+      cache: false, ttlMs: TTL.registry,
+    });
   }
 }

@@ -1,5 +1,6 @@
 import semver from 'semver';
 import type { Http } from '../util/http.js';
+import { TTL } from '../util/cache.js';
 import type { Severity } from '../types.js';
 
 const BASE = 'https://api.osv.dev';
@@ -104,6 +105,7 @@ export class OsvClient {
       const res = await this.http.json<any>(`${BASE}/v1/querybatch`, {
         method: 'POST',
         body: { queries: chunk.map((p) => ({ package: { name: p.name, ecosystem: 'npm' }, version: p.version })) },
+        ttlMs: TTL.osv,
       });
       if (!res) { failed = true; return; }
       for (let i = 0; i < chunk.length; i++) {
@@ -114,6 +116,7 @@ export class OsvClient {
           const more: any = await this.http.json(`${BASE}/v1/query`, {
             method: 'POST',
             body: { package: { name: chunk[i].name, ecosystem: 'npm' }, version: chunk[i].version, page_token: token },
+            ttlMs: TTL.osv,
           });
           for (const x of more?.vulns ?? []) ids.add(x.id);
           token = more?.next_page_token;
@@ -125,6 +128,6 @@ export class OsvClient {
   }
 
   getVuln(id: string): Promise<OsvVuln | null> {
-    return this.http.json<OsvVuln>(`${BASE}/v1/vulns/${encodeURIComponent(id)}`);
+    return this.http.json<OsvVuln>(`${BASE}/v1/vulns/${encodeURIComponent(id)}`, { ttlMs: TTL.osv });
   }
 }

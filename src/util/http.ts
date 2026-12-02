@@ -1,3 +1,5 @@
+import { cacheKey, type DiskCache } from './cache.js';
+
 /** Tiny concurrency-limited, retrying JSON client built on native fetch. Never throws. */
 export class Limiter {
   private active = 0;
@@ -35,8 +37,10 @@ export interface ReqOpts {
   headers?: Record<string, string>;
   retries?: number;
   timeoutMs?: number;
-  /** Cache parsed JSON by URL (GET only). Disable for large payloads. */
+  /** Cache parsed JSON by URL in memory (GET only). Disable for large payloads. */
   cache?: boolean;
+  /** When set and a disk cache is configured, persist the response for this many milliseconds. */
+  ttlMs?: number;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -46,7 +50,7 @@ export class Http {
   private cache = new Map<string, Promise<unknown>>();
   readonly failures = new Map<string, number>();
 
-  constructor(private limits: Record<string, number> = {}, private fallback = 8) {}
+  constructor(private limits: Record<string, number> = {}, private fallback = 8, private disk: DiskCache | null = null) {}
 
   private limiter(host: string): Limiter {
     let l = this.limiters.get(host);
@@ -54,10 +58,23 @@ export class Http {
     return l;
   }
 
-  json<T>(url: string, o: ReqOpts = {}): Promise<T | null> {
-    if (o.method === 'POST' || o.cache === false) return this.request<T>(url, o);
-    let p = this.cache.get(url) as Promise<T | null> | undefined;
-    if (!p) { p = this.request<T>(url, o); this.cache.set(url, p); }
+  async json<T>(url: string, o: ReqOpts = {}): Promise<T | null> {
+    const method = o.method ?? 'GET';
+    const persist = !!this.disk && !!o.ttlMs && o.ttlMs > 0;
+    const key = persist ? cacheKey(method, url, o.body) : '';
+    if (persist) {
+      const hit = await this.disk!.get<T>(key);
+      if (hit !== undefined) return hit;
+    }
+    if (method === 'GET' && o.cache !== false) {
+      const p = this.cache.get(url) as Promise<T | null> | undefined;
+      if (p) return p;
+    }
+    const p = this.request<T>(url, o).then(async (data) => {
+      if (persist && data !== null) await this.disk!.set(key, data, o.ttlMs!);
+      return data;
+    });
+    if (method === 'GET' && o.cache !== false) this.cache.set(url, p);
     return p;
   }
 

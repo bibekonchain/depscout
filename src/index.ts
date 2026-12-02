@@ -18,6 +18,8 @@ import { findRedundantOverrides } from './risk/overrides.js';
 import { resolveFindings } from './resolve/fix.js';
 import { computeScore, computeSplit } from './report/score.js';
 import { Timing } from './util/timing.js';
+import { DiskCache, defaultCacheDir } from './util/cache.js';
+import { ScanCache } from './scan/cache.js';
 
 export interface AuditOptions {
   cwd: string;
@@ -29,6 +31,7 @@ export interface AuditOptions {
   maxRoots: number;
   alternatives: boolean;
   allAbandoned: boolean;
+  cache?: boolean;
   timing?: Timing;
 }
 
@@ -65,13 +68,16 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   }
 
   const c = Math.max(1, o.concurrency);
-  const http = new Http({ 'registry.npmjs.org': c, 'api.osv.dev': Math.max(2, Math.ceil(c / 3)), 'api.deps.dev': Math.max(2, Math.ceil(c / 2)) });
+  const cacheRoot = o.cache ? defaultCacheDir() : null;
+  const disk = cacheRoot ? new DiskCache(cacheRoot) : null;
+  const http = new Http({ 'registry.npmjs.org': c, 'api.osv.dev': Math.max(2, Math.ceil(c / 3)), 'api.deps.dev': Math.max(2, Math.ceil(c / 2)) }, 8, disk);
   const osv = o.offline ? null : new OsvClient(http);
   const registry = o.offline ? null : new Registry(http);
   const depsdev = o.offline ? null : new DepsDev(http);
+  const scanCache = new ScanCache(cacheRoot ? path.join(cacheRoot, 'scan-cache.json') : null);
 
   info('Scanning source files for imports…');
-  const scan = await T.time('scan', () => scanProject(o.cwd, pkg, graph, { ignore: o.ignore, exclude: o.exclude, pm }));
+  const scan = await T.time('scan', () => scanProject(o.cwd, pkg, graph, { ignore: o.ignore, exclude: o.exclude, pm, cache: scanCache }));
 
   let findings: AuditReport['resolutions'] = [];
   let split = computeSplit([], { prod: 0, dev: 0 });

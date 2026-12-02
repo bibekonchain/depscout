@@ -1,4 +1,5 @@
 import type { Http } from '../util/http.js';
+import { TTL } from '../util/cache.js';
 
 const BASE = 'https://api.deps.dev/v3/systems/npm/packages';
 
@@ -9,12 +10,13 @@ export class DepsDev {
   constructor(private http: Http) {}
 
   getVersion(name: string, version: string): Promise<DepsVersion | null> {
-    return this.http.json<DepsVersion>(`${BASE}/${encodeURIComponent(name)}/versions/${encodeURIComponent(version)}`);
+    return this.http.json<DepsVersion>(`${BASE}/${encodeURIComponent(name)}/versions/${encodeURIComponent(version)}`, { ttlMs: TTL.depsdev });
   }
 
   /** Transitive dependency count and max depth for a published version. */
   async getTree(name: string, version: string): Promise<DepsTree | null> {
-    const g = await this.http.json<any>(`${BASE}/${encodeURIComponent(name)}/versions/${encodeURIComponent(version)}:dependencies`);
+    // Large payload: persist to disk but don't retain it in memory.
+    const g = await this.http.json<any>(`${BASE}/${encodeURIComponent(name)}/versions/${encodeURIComponent(version)}:dependencies`, { cache: false, ttlMs: TTL.depsdev });
     if (!g?.nodes) return null;
     const nodes: any[] = g.nodes;
     const adj = new Map<number, number[]>();

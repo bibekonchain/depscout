@@ -8,6 +8,7 @@ import { progress } from '../util/log.js';
 import { addCmd, type PackageManager } from '../util/pm.js';
 import { BUILTINS, cssSpecs, extractFromSource, toPackageName } from './imports.js';
 import { DEV_FILE_RE, jsonStrings, parseJsonc, walk, wordTokens, type ScanFile } from './files.js';
+import type { ScanCache } from './cache.js';
 
 export interface ScanResult { filesScanned: number; unused: UnusedDep[]; phantom: PhantomDep[] }
 
@@ -45,7 +46,7 @@ async function readJson(file: string): Promise<any | null> {
   try { return parseJsonc(await fs.readFile(file, 'utf8')); } catch { return null; }
 }
 
-export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o: { ignore: string[]; exclude: string[]; pm: PackageManager }): Promise<ScanResult> {
+export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o: { ignore: string[]; exclude: string[]; pm: PackageManager; cache?: ScanCache | null }): Promise<ScanResult> {
   const files = await walk(cwd, o.exclude);
   const declared = new Map<string, string>(); // name -> section
   for (const sec of SECTIONS) for (const n of Object.keys(pkg[sec] ?? {})) if (!declared.has(n) || sec === 'dependencies') declared.set(n, sec);
@@ -66,23 +67,55 @@ export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o:
     used.add(name);
   };
 
+  const cache = o.cache ?? null;
+  await cache?.load();
+
   const processFile = async (f: ScanFile) => {
+    let st;
+    try { st = await fs.stat(f.abs); } catch { return; }
+    if (st.size > 2_000_000) return;
+    const base = path.basename(f.rel);
+    if (/\.[cm]?tsx?$/.test(base)) hasTs = true;
+    const wantStrings = f.kind === 'config';
+    const cacheable = f.kind === 'code' || f.kind === 'config' || f.kind === 'style';
+
+    if (cacheable) {
+      const hit = cache?.get(f.rel, st, wantStrings);
+      if (hit) {
+        hit.specs.forEach((s) => note(s, f.rel));
+        if (hit.strings.length) strings.push(...hit.strings);
+        return;
+      }
+    }
+
     let src: string;
     try { src = await fs.readFile(f.abs, 'utf8'); } catch { return; }
-    if (src.length > 2_000_000) return;
-    const base = path.basename(f.rel);
     if (f.kind === 'script') { wordTokens(src).forEach((t) => tokens.add(t)); return; }
-    if (f.kind === 'style') { cssSpecs(src).forEach((s) => note(s, f.rel)); return; }
-    if (/\.(?:[cm]?[jt]sx?|vue|svelte|astro|mdx)$/.test(base)) {
-      if (/\.[cm]?tsx?$/.test(base)) hasTs = true;
-      const r = await extractFromSource(f.rel, src, f.kind === 'config');
-      r.specs.forEach((s) => note(s, f.rel));
-      strings.push(...r.strings);
+    if (f.kind === 'style') {
+      const specs = cssSpecs(src);
+      specs.forEach((s) => note(s, f.rel));
+      cache?.set(f.rel, st, wantStrings, specs, []);
       return;
     }
-    try { strings.push(...jsonStrings(parseJsonc(src))); } catch { wordTokens(src).forEach((t) => strings.push(t)); }
+    if (/\.(?:[cm]?[jt]sx?|vue|svelte|astro|mdx)$/.test(base)) {
+      const r = await extractFromSource(f.rel, src, wantStrings);
+      r.specs.forEach((s) => note(s, f.rel));
+      strings.push(...r.strings);
+      cache?.set(f.rel, st, wantStrings, r.specs, r.strings);
+      return;
+    }
+    try {
+      const s = jsonStrings(parseJsonc(src));
+      strings.push(...s);
+      cache?.set(f.rel, st, wantStrings, [], s);
+    } catch {
+      const t = wordTokens(src);
+      t.forEach((x) => strings.push(x));
+      cache?.set(f.rel, st, wantStrings, [], t);
+    }
   };
   await mapLimit(files, 32, processFile, (d, t) => progress('scanning', d, t));
+  await cache?.save();
 
   // package.json scripts + tool config blocks
   for (const s of Object.values<string>(pkg.scripts ?? {})) wordTokens(s).forEach((t) => tokens.add(t));
