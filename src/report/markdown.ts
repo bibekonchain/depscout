@@ -1,4 +1,5 @@
 import type { AuditReport, Issue, ScopeStats } from '../types.js';
+import { overrideDoc, removeCmd } from '../util/pm.js';
 
 const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
 
@@ -23,7 +24,7 @@ export function renderMarkdown(r: AuditReport): string {
   if (r.unused.length) {
     L.push(`### Unused (${r.unused.length}) — declared in package.json but never imported, referenced in scripts, or configured`, '', '| Package | Section | Range |', '|---|---|---|');
     for (const u of r.unused) L.push(`| \`${u.name}\` | ${u.section} | \`${u.range}\` |`);
-    L.push('', '```sh', `npm uninstall ${r.unused.map((u) => u.name).join(' ')}`, '```', '', '> Review before removing: packages loaded purely by convention at runtime can look unused. Use `--ignore <pkg>` to silence them.', '');
+    L.push('', '```sh', removeCmd(r.meta.packageManager, r.unused.map((u) => u.name)), '```', '', '> Review before removing: packages loaded purely by convention at runtime can look unused. Use `--ignore <pkg>` to silence them.', '');
   }
   if (r.phantom.length) {
     L.push(`### Phantom (${r.phantom.length}) — imported but not declared in package.json`, '', '| Package | Imported from | Currently resolved via | Confidence | Fix |', '|---|---|---|---|---|');
@@ -67,7 +68,7 @@ export function renderMarkdown(r: AuditReport): string {
   }
 
   if (Object.keys(r.overridesSnippet).length) {
-    L.push('## Suggested `overrides` block', '', 'Merge into package.json, then run `npm install`:', '', '```json', JSON.stringify({ overrides: r.overridesSnippet }, null, 2), '```', '');
+    L.push('## Suggested overrides', '', `Merge into package.json, then run \`${r.meta.packageManager} install\`:`, '', '```json', JSON.stringify(overrideDoc(r.meta.packageManager, r.overridesSnippet), null, 2), '```', '');
   }
   if (r.commands.length) L.push('## Quick commands (safe)', '', 'These only remove unused packages, refresh the lockfile, or apply in-range upgrades:', '', '```sh', ...r.commands, '```', '');
   if (r.needsReview.length) {

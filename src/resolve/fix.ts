@@ -10,6 +10,7 @@ import { formatPath, traceToRoots } from '../risk/trace.js';
 import { findAlternatives } from './alternatives.js';
 import { mapLimit } from '../util/http.js';
 import { progress } from '../util/log.js';
+import { addCmd, installCmd, overrideField, removeCmd, updateCmd, type PackageManager } from '../util/pm.js';
 
 export interface FixCtx {
   graph: Graph;
@@ -19,6 +20,7 @@ export interface FixCtx {
   vulnDb: Map<string, OsvVuln[]>;
   opts: { maxRoots: number; alternatives: boolean; maxAgeYears: number };
   unused: Set<string>;
+  pm: PackageManager;
 }
 
 const maxSev = (f: Finding) => Math.max(...f.issues.map((i) => SEV_ORDER[i.severity]));
@@ -159,13 +161,12 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
       const rootNode = p.chain[0].node;
       const hops = p.chain.slice(1).map((s) => s.depName);
       const opts: Recommendation[] = [];
-      const dev = root.kind === 'dev' ? '-D ' : '';
 
       if (ctx.unused.has(root.name)) {
         opts.push({
           type: 'remove', rank: 0, others: [], target: root.name, safe: true,
           title: `Remove unused ${root.name}`,
-          command: `npm uninstall ${root.name}`,
+          command: removeCmd(ctx.pm, root.name),
           explanation: hops.length
             ? `${root.name} is never imported, so uninstalling it removes the whole sub-tree including ${f.name}@${f.version}.`
             : `${root.name} is never imported, so uninstalling it removes the flagged package with no replacement needed.`,
@@ -178,7 +179,7 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
           opts.push({
             type: 'refresh', rank: 1, others: [], target: `${f.name}@${ovr.version}`, major: ovr.major, safe: true,
             title: `Refresh lockfile → ${f.name}@${ovr.version}`,
-            command: `npm update ${f.name}`,
+            command: updateCmd(ctx.pm, f.name),
             explanation: `All dependents already accept ${f.name}@${ovr.version}, so only the lockfile is stale. Updating moves ${f.version} → ${ovr.version}, which ${fixText(f)}.`,
           });
         } else if (!ovr.blockers.some((b) => b.direct)) {
@@ -186,7 +187,7 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
           opts.push({
             type: 'override', rank: ovr.major ? 5 : 3, others: [], target: `${f.name}@${ovr.version}`, major: ovr.major, overrideEntry: entry,
             title: `Override ${f.name} → ^${ovr.version}`,
-            command: 'add to package.json "overrides", then: npm install',
+            command: `add to package.json "${overrideField(ctx.pm)}", then run: ${installCmd(ctx.pm)}`,
             explanation: `Forces every ${f.name} copy to ${ovr.version}, which ${fixText(f)}, without touching other packages. ${pins} still declare older ranges, so the override bypasses them${ovr.major ? ' and crosses a major version — run your test suite' : ''}.`,
           });
         }
@@ -204,7 +205,7 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
         opts.push({
           type: 'upgrade', rank: safe ? 2 : 4, others: [], target: `${root.name}@${up.version}`, major: up.major, safe,
           title: `Upgrade ${root.name} → ${up.version}${up.major ? ' (major)' : ''}`,
-          command: up.inRange ? `npm update ${root.name}` : `npm install ${dev}${root.name}@${up.version}`,
+          command: up.inRange ? updateCmd(ctx.pm, root.name) : addCmd(ctx.pm, `${root.name}@${up.version}`, root.kind === 'dev'),
           explanation: how + (up.major ? ' Major bump: check the changelog for breaking changes.' : ''),
         });
       }
@@ -218,7 +219,7 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
           opts.push({
             type: 'alternative', rank: 6, others: [], target: `${a.name}@${a.version}`, alternatives: altList,
             title: `Switch ${root.name} → ${a.name}`,
-            command: `npm uninstall ${root.name} && npm install ${dev}${a.name}`,
+            command: `${removeCmd(ctx.pm, root.name)} && ${addCmd(ctx.pm, a.name, root.kind === 'dev')}`,
             explanation: `Candidate drop-in (score ${a.score}): ${a.depCount !== undefined ? `${a.depCount} transitive deps (depth ${a.depDepth}), ` : ''}${a.depCount !== undefined ? 'no known advisories' : 'advisory and dependency data unavailable (deps.dev unreachable)'}${a.lastPublish ? `, last published ${a.lastPublish}` : ''}${hops.length && a.depCount !== undefined ? `, and it does not pull ${f.name}` : ''}. Matched by keywords only — verify API compatibility before migrating.`,
           });
         }

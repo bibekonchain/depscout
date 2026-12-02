@@ -1,5 +1,6 @@
 import pc from 'picocolors';
 import type { AuditReport, Severity } from '../types.js';
+import { removeCmd } from '../util/pm.js';
 
 const sevColor = (s: Severity, t: string) => (s === 'CRITICAL' || s === 'HIGH' ? pc.red(t) : s === 'MEDIUM' ? pc.yellow(t) : pc.dim(t));
 
@@ -10,7 +11,7 @@ export function printSummary(r: AuditReport, files: string[]): void {
     out.push(`  ${pc.bold(label)}  ${s.packages} pkgs · ${s.flagged} flagged · ${pc.red(`${s.vulns.CRITICAL} crit`)} ${pc.red(`${s.vulns.HIGH} high`)} ${pc.yellow(`${s.vulns.MEDIUM} med`)} ${s.vulns.LOW} low · ${s.deprecated} deprecated · ${s.abandoned} abandoned`);
   }
   out.push('', `  unused: ${r.unused.length}   phantom: ${r.phantom.length}   redundant overrides: ${r.redundantOverrides.length}`);
-  if (r.unused.length) out.push(pc.dim(`  → npm uninstall ${r.unused.map((u) => u.name).join(' ')}`));
+  if (r.unused.length) out.push(pc.dim(`  → ${removeCmd(r.meta.packageManager, r.unused.map((u) => u.name))}`));
   for (const p of r.phantom.slice(0, 5)) out.push(pc.dim(`  → ${p.command}`));
   if (r.resolutions.length) {
     out.push('', pc.bold('Top issues'));

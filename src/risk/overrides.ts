@@ -1,6 +1,7 @@
 import semver from 'semver';
 import type { Graph } from '../lock/graph.js';
 import type { RedundantOverride } from '../types.js';
+import { installCmd, type PackageManager } from '../util/pm.js';
 
 interface Entry { key: string; name: string; range?: string; spec: string; parents: string[] }
 
@@ -28,8 +29,8 @@ function flatten(obj: Record<string, unknown>, parents: string[], out: Entry[]):
  * dependent's own declared range already accepts the installed version. It is "ineffective" when no installed
  * copy satisfies the override at all.
  */
-export function findRedundantOverrides(graph: Graph, pkg: any): RedundantOverride[] {
-  const overrides = pkg.overrides;
+export function findRedundantOverrides(graph: Graph, pkg: any, pm: PackageManager = 'npm'): RedundantOverride[] {
+  const overrides = pkg.overrides ?? pkg.pnpm?.overrides;
   if (!overrides || typeof overrides !== 'object') return [];
   const entries: Entry[] = [];
   flatten(overrides, [], entries);
@@ -47,7 +48,7 @@ export function findRedundantOverrides(graph: Graph, pkg: any): RedundantOverrid
     }
     if (!semver.validRange(e.spec)) continue;
     if (instances.every((n) => !semver.satisfies(n.version, e.spec))) {
-      result.push({ key: e.key, spec: e.spec, status: 'ineffective', reason: `installed ${[...new Set(instances.map((n) => n.version))].join(', ')} does not satisfy "${e.spec}" — the override key may not match, or the lockfile is stale (run npm install)` });
+      result.push({ key: e.key, spec: e.spec, status: 'ineffective', reason: `installed ${[...new Set(instances.map((n) => n.version))].join(', ')} does not satisfy "${e.spec}" — the override key may not match, or the lockfile is stale (run ${installCmd(pm)})` });
       continue;
     }
     const unforced = instances.every((n) =>

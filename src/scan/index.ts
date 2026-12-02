@@ -5,6 +5,7 @@ import type { Graph } from '../lock/graph.js';
 import type { PhantomDep, UnusedDep } from '../types.js';
 import { mapLimit } from '../util/http.js';
 import { progress } from '../util/log.js';
+import { addCmd, type PackageManager } from '../util/pm.js';
 import { BUILTINS, cssSpecs, extractFromSource, toPackageName } from './imports.js';
 import { DEV_FILE_RE, jsonStrings, parseJsonc, walk, wordTokens, type ScanFile } from './files.js';
 
@@ -44,7 +45,7 @@ async function readJson(file: string): Promise<any | null> {
   try { return parseJsonc(await fs.readFile(file, 'utf8')); } catch { return null; }
 }
 
-export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o: { ignore: string[]; exclude: string[] }): Promise<ScanResult> {
+export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o: { ignore: string[]; exclude: string[]; pm: PackageManager }): Promise<ScanResult> {
   const files = await walk(cwd, o.exclude);
   const declared = new Map<string, string>(); // name -> section
   for (const sec of SECTIONS) for (const n of Object.keys(pkg[sec] ?? {})) if (!declared.has(n) || sec === 'dependencies') declared.set(n, sec);
@@ -89,11 +90,12 @@ export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o:
   const tsconfig = (await readJson(path.join(cwd, 'tsconfig.json'))) ?? (await readJson(path.join(cwd, 'jsconfig.json')));
 
   // script tokens -> package names via bin map
+  const nodeFor = (name: string) => graph?.nodes.get(`node_modules/${name}`) ?? graph?.byName.get(name)?.[0];
   const binToPkg = new Map<string, string>();
   for (const dep of declared.keys()) {
     let bins: string[] = [];
-    const node = graph?.nodes.get(`node_modules/${dep}`);
-    if (node) bins = Object.keys(node.bin);
+    const node = nodeFor(dep);
+    if (node && Object.keys(node.bin).length) bins = Object.keys(node.bin);
     else {
       try { const b = JSON.parse(fsSync.readFileSync(path.join(cwd, 'node_modules', dep, 'package.json'), 'utf8')).bin; bins = typeof b === 'string' ? [dep.split('/').pop()!] : Object.keys(b ?? {}); } catch { /* not installed */ }
     }
@@ -142,14 +144,14 @@ export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o:
   const phantom: PhantomDep[] = [];
   for (const [name, u] of usage) {
     if (declared.has(name) || workspaceNames.has(name) || isAlias(name) || ignore.has(name)) continue;
-    const installed = graph?.nodes.get(`node_modules/${name}`);
+    const installed = nodeFor(name);
     const via = installed ? [...new Set((graph!.inn.get(installed.id) ?? []).map((e) => graph!.nodes.get(e.from)?.name ?? '').filter((n) => n && n !== (pkg.name ?? '')))] : [];
     const ver = installed?.version;
     phantom.push({
       name, files: u.files.slice(0, 5), fileCount: u.files.length, devOnly: u.dev,
       installedVia: via.slice(0, 5), installedVersion: ver,
       confidence: installed ? 'high' : 'low',
-      command: `npm install ${u.dev ? '-D ' : ''}${name}${ver ? `@^${ver}` : ''}`,
+      command: addCmd(o.pm, `${name}${ver ? `@^${ver}` : ''}`, u.dev),
     });
   }
   unused.sort((a, b) => a.name.localeCompare(b.name));

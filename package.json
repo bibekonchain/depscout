@@ -36,7 +36,8 @@
     "commander": "^12.1.0",
     "oxc-parser": "^0.161.0",
     "picocolors": "^1.1.0",
-    "semver": "^7.6.3"
+    "semver": "^7.6.3",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

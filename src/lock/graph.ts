@@ -11,6 +11,7 @@ export interface GNode {
 }
 export interface GEdge { from: string; to: string; name: string; range: string }
 export interface RootDep { id: string; name: string; range: string; kind: 'prod' | 'dev' | 'optional' | 'peer' }
+export interface RootEdge { to: string; name: string; range: string; kind: RootDep['kind'] }
 export interface Graph {
   nodes: Map<string, GNode>;
   out: Map<string, GEdge[]>;
@@ -23,9 +24,35 @@ export interface Graph {
 
 const nameFromPath = (p: string) => p.slice(p.lastIndexOf('node_modules/') + 'node_modules/'.length);
 
-function normBin(bin: unknown, name: string): Record<string, string> {
+export function normBin(bin: unknown, name: string): Record<string, string> {
   if (typeof bin === 'string') return { [name.split('/').pop()!]: bin };
   return bin && typeof bin === 'object' ? (bin as Record<string, string>) : {};
+}
+
+const push = (m: Map<string, GEdge[]>, k: string, e: GEdge) => { (m.get(k) ?? m.set(k, []).get(k)!).push(e); };
+
+/** Shared graph finalisation used by every lockfile parser. */
+export function finalizeGraph(nodes: Map<string, GNode>, edges: GEdge[], rootEdges: RootEdge[], peers: Set<string>): Graph {
+  const out = new Map<string, GEdge[]>();
+  const inn = new Map<string, GEdge[]>();
+  for (const e of edges) { push(out, e.from, e); push(inn, e.to, e); }
+
+  const roots = new Map<string, RootDep>();
+  for (const r of rootEdges) if (!roots.has(r.to)) roots.set(r.to, { id: r.to, name: r.name, range: r.range, kind: r.kind });
+
+  const reach = (starts: string[]) => {
+    const seen = new Set(starts);
+    const q = [...starts];
+    while (q.length) for (const e of out.get(q.pop()!) ?? []) if (!seen.has(e.to)) { seen.add(e.to); q.push(e.to); }
+    return seen;
+  };
+  const prod = reach([...roots.values()].filter((r) => r.kind !== 'dev').map((r) => r.id));
+  const byName = new Map<string, GNode[]>();
+  for (const n of nodes.values()) {
+    n.scope = prod.has(n.id) ? 'prod' : 'dev';
+    (byName.get(n.name) ?? byName.set(n.name, []).get(n.name)!).push(n);
+  }
+  return { nodes, out, inn, roots, byName, peers };
 }
 
 /** Parses package-lock.json (v2/v3) into a prod/dev-classified dependency graph. */
@@ -59,11 +86,8 @@ export function buildGraph(lock: any, pkg: any): Graph {
     }
   };
 
-  const out = new Map<string, GEdge[]>();
-  const inn = new Map<string, GEdge[]>();
-  const roots = new Map<string, RootDep>();
-  const push = (m: Map<string, GEdge[]>, k: string, e: GEdge) => { (m.get(k) ?? m.set(k, []).get(k)!).push(e); };
-
+  const edges: GEdge[] = [];
+  const rootEdges: RootEdge[] = [];
   for (const id of nodes.keys()) {
     const e = entries[id];
     const groups: [Record<string, string> | undefined, RootDep['kind']][] = id === ''
@@ -78,26 +102,12 @@ export function buildGraph(lock: any, pkg: any): Graph {
       for (const [dn, range] of Object.entries(deps ?? {})) {
         const to = resolveDep(id, dn);
         if (!to || !nodes.has(to)) continue;
-        const edge: GEdge = { from: id, to, name: dn, range };
-        push(out, id, edge);
-        push(inn, to, edge);
-        if (id === '' && !roots.has(to)) roots.set(to, { id: to, name: dn, range, kind });
+        edges.push({ from: id, to, name: dn, range });
+        if (id === '') rootEdges.push({ to, name: dn, range, kind });
       }
     }
   }
 
-  const reach = (starts: string[]) => {
-    const seen = new Set(starts);
-    const q = [...starts];
-    while (q.length) for (const e of out.get(q.pop()!) ?? []) if (!seen.has(e.to)) { seen.add(e.to); q.push(e.to); }
-    return seen;
-  };
-  const prod = reach([...roots.values()].filter((r) => r.kind !== 'dev').map((r) => r.id));
-  const byName = new Map<string, GNode[]>();
-  for (const n of nodes.values()) {
-    n.scope = prod.has(n.id) ? 'prod' : 'dev';
-    (byName.get(n.name) ?? byName.set(n.name, []).get(n.name)!).push(n);
-  }
   for (const n of Object.keys(pkg.peerDependencies ?? {})) peers.add(n);
-  return { nodes, out, inn, roots, byName, peers };
+  return finalizeGraph(nodes, edges, rootEdges, peers);
 }

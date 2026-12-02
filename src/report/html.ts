@@ -1,4 +1,5 @@
 import type { AuditReport } from '../types.js';
+import { overrideDoc, removeCmd } from '../util/pm.js';
 
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
@@ -24,14 +25,14 @@ code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:12px}.sc
 <h1>Dependency Audit — ${esc(r.meta.project)}</h1><p class="muted">Generated ${esc(r.meta.generatedAt)}</p>
 <div class="score">${r.score.value}/100 <small>(${r.score.grade})</small></div>
 <h2>Prod vs dev risk</h2><table><tr><th>Scope</th><th>Packages</th><th>Flagged</th><th>Critical</th><th>High</th><th>Med/Low</th><th>Deprecated</th><th>Abandoned</th></tr>${stat('prod', r.split.prod)}${stat('dev', r.split.dev)}</table>
-<h2>Unused (${r.unused.length})</h2>${r.unused.length ? `<p><code>npm uninstall ${esc(r.unused.map((u) => u.name).join(' '))}</code></p><ul>${r.unused.map((u) => `<li><code>${esc(u.name)}</code> <span class="muted">${esc(u.section)}</span></li>`).join('')}</ul>` : '<p>None ✅</p>'}
+<h2>Unused (${r.unused.length})</h2>${r.unused.length ? `<p><code>${esc(removeCmd(r.meta.packageManager, r.unused.map((u) => u.name)))}</code></p><ul>${r.unused.map((u) => `<li><code>${esc(u.name)}</code> <span class="muted">${esc(u.section)}</span></li>`).join('')}</ul>` : '<p>None ✅</p>'}
 <h2>Phantom (${r.phantom.length})</h2>${r.phantom.length ? `<ul>${r.phantom.map((p) => `<li><code>${esc(p.name)}</code> — ${esc(p.files.join(', '))} — <code>${esc(p.command)}</code> <span class="muted">(${p.confidence} confidence)</span></li>`).join('')}</ul>` : '<p>None ✅</p>'}
 <h2>Redundant overrides (${r.redundantOverrides.length})</h2>${r.redundantOverrides.length ? `<ul>${r.redundantOverrides.map((o) => `<li><code>${esc(o.key)}: ${esc(o.spec)}</code> — ${o.status}: ${esc(o.reason)}</li>`).join('')}</ul>` : '<p>None ✅</p>'}
 <h2>Vulnerability &amp; deprecation resolution</h2>
 <div class="scroll"><table><tr><th>Package</th><th>Scope</th><th>Issue</th><th>Root → leaf path</th><th>Recommended fix</th><th>How it solves the issue</th></tr>${rows}</table></div>
 ${r.commands.length ? `<h2>Quick commands (safe)</h2><p class="muted">Remove unused packages, refresh the lockfile, or apply in-range upgrades.</p><pre><code>${esc(r.commands.join('\n'))}</code></pre>` : ''}
 ${r.needsReview.length ? `<h2>Needs review</h2><p class="muted">These change versions across ranges or replace packages. Review the diff and run your tests before applying.</p><pre><code>${esc(r.needsReview.join('\n'))}</code></pre>` : ''}
-${Object.keys(r.overridesSnippet).length ? `<h2>Suggested overrides</h2><pre><code>${esc(JSON.stringify({ overrides: r.overridesSnippet }, null, 2))}</code></pre>` : ''}
+${Object.keys(r.overridesSnippet).length ? `<h2>Suggested overrides</h2><pre><code>${esc(JSON.stringify(overrideDoc(r.meta.packageManager, r.overridesSnippet), null, 2))}</code></pre>` : ''}
 ${r.meta.warnings.length ? `<h2>Notes</h2><ul>${r.meta.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
 </body></html>`;
 }
