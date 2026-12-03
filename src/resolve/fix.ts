@@ -42,10 +42,8 @@ function makeBad(f: Finding, ctx: FixCtx) {
   return async (name: string, version: string): Promise<boolean> => {
     if (kinds.has('abandoned')) return true;
     if (kinds.has('vuln') && (ctx.vulnDb.get(name) ?? []).some((v) => isAffected(v, name, version))) return true;
-    if (kinds.has('deprecated')) {
-      const s = ctx.registry ? await ctx.registry.get(name) : null;
-      if (s?.deprecated[version]) return true;
-    }
+    const s = ctx.registry ? await ctx.registry.get(name) : null;
+    if (s?.deprecated[version]) return true;
     return false;
   };
 }
@@ -70,44 +68,53 @@ async function simulate(ctx: FixCtx, rootName: string, rootVer: string, hops: st
   return { status: 'resolved' as const, leafVersion: ver };
 }
 
-async function findUpgrade(ctx: FixCtx, root: RootDep, current: string, hops: string[], leafName: string, bad: Bad): Promise<UpgradeOpt | null> {
+export async function findUpgrade(ctx: FixCtx, root: RootDep, current: string, hops: string[], leafName: string, bad: Bad): Promise<UpgradeOpt | null> {
   if (!ctx.registry) return null;
   const rp = await ctx.registry.get(root.name, true);
   if (!rp) return null;
   const cands = rp.stable.filter((v) => semver.valid(current) && semver.gt(v, current));
   if (!cands.length) return null;
   const test = async (v: string) => {
+    if (await bad(root.name, v)) return null;
+    if ((await checkOnOsv(ctx, root.name, v)) !== 'clean') return null;
     const r = await simulate(ctx, root.name, v, hops);
     if (r.status === 'dropped') return { dropped: true as const, leafVersion: undefined };
-    if (r.status === 'resolved' && !(await bad(leafName, r.leafVersion))) return { dropped: false as const, leafVersion: r.leafVersion };
-    return null;
+    if (r.status !== 'resolved') return null;
+    if (await bad(leafName, r.leafVersion)) return null;
+    if ((await checkOnOsv(ctx, leafName, r.leafVersion)) !== 'clean') return null;
+    return { dropped: false as const, leafVersion: r.leafVersion };
   };
+  // Keep the newest and oldest candidates, but never test more than ~50 versions.
+  const limited = cands.length > 50 ? [...cands.slice(0, 25), ...cands.slice(-25)] : cands;
   const latest = cands[cands.length - 1];
   const lr = await test(latest);
-  if (!lr) return null;
-  for (const v of cands) {
+  for (const v of limited) {
     const r = v === latest ? lr : await test(v);
     if (r) return { version: v, ...r, major: major(v) !== major(current), inRange: !!semver.validRange(root.range) && semver.satisfies(v, root.range) };
   }
   return null;
 }
 
-async function cleanOnOsv(ctx: FixCtx, name: string, version: string): Promise<boolean> {
-  if (!ctx.osv) return true;
+type OsvCheck = 'clean' | 'affected' | 'unverified';
+
+/** A failed or partial OSV query is never "clean": it is unverified and cannot justify a fix. */
+export async function checkOnOsv(ctx: FixCtx, name: string, version: string): Promise<OsvCheck> {
+  if (!ctx.osv) return 'unverified';
   const res = await ctx.osv.queryBatch([{ name, version }]);
-  const ids = res?.ids.get(`${name}@${version}`) ?? [];
-  let affected = false;
-  for (const id of ids) {
+  if (!res) return 'unverified';
+  let status: OsvCheck = res.complete ? 'clean' : 'unverified';
+  for (const id of res.ids.get(`${name}@${version}`) ?? []) {
     const v = await ctx.osv.getVuln(id);
-    if (!v || v.withdrawn) continue; // withdrawn advisories are not real findings
+    if (!v) { status = 'unverified'; continue; }
+    if (v.withdrawn) continue; // withdrawn advisories are not real findings
     if (!isAffected(v, name, version)) continue;
-    affected = true;
+    status = 'affected';
     for (const a of v.affected ?? []) if (a.package?.name) {
       const l = ctx.vulnDb.get(a.package.name) ?? ctx.vulnDb.set(a.package.name, []).get(a.package.name)!;
       if (!l.some((x) => x.id === v.id)) l.push(v);
     }
   }
-  return !affected;
+  return status;
 }
 
 async function findOverride(ctx: FixCtx, f: Finding, bad: Bad): Promise<OverrideOpt | null> {
@@ -121,7 +128,7 @@ async function findOverride(ctx: FixCtx, f: Finding, bad: Bad): Promise<Override
   outer: for (const g of groups) {
     for (const v of g) {
       if (await bad(f.name, v)) continue;
-      if (await cleanOnOsv(ctx, f.name, v)) { pick = v; break outer; }
+      if ((await checkOnOsv(ctx, f.name, v)) === 'clean') { pick = v; break outer; }
       if (++tries >= 4) break outer;
     }
   }
