@@ -26,17 +26,19 @@ Add to the audited project's `package.json`:
 ```sh
 npm run check                     # terminal summary + dependency-audit-report.md
 npm run check -- --json --html    # also write .json / .html
-npm run check -- --fail-on none   # never fail CI
+npm run check -- --fail-on-hygiene unused   # also fail on unused deps
 ```
 
-Exit code is `1` when a vulnerability ≥ `--fail-on` (default `high`) is found, `2` on tool errors.
+Exit code is `1` when a vulnerability ≥ `--fail-on-vuln` (default `high`) or a selected hygiene kind is found, and `2` on tool errors. `--strict` also exits `2` when live OSV/registry data is incomplete.
 
 | Flag | Meaning |
 |---|---|
 | `-C, --cwd <dir>` | project directory |
 | `-o, --out <file>` | markdown path (default `dependency-audit-report.md`) |
 | `--json` / `--html` | extra report formats next to the markdown |
-| `--fail-on <level>` | fail at/above `critical`, `high` (default), `medium`, `low`, or `none` |
+| `--fail-on-vuln <level>` | fail at/above `critical`, `high` (default), `medium`, `low`, or `none` |
+| `--fail-on-hygiene <kind>` | fail on `deprecated`, `abandoned`, `unused`, `phantom`, `overrides`, or `none` (default) |
+| `--strict` | exit `2` when OSV/registry checks are incomplete |
 | `--max-age <years>` | "abandoned" threshold (default 2) |
 | `--concurrency <n>` | registry request concurrency (default 12; OSV and deps.dev are scaled down from it) |
 | `--ignore a,b` | skip packages in unused/phantom checks |
@@ -48,6 +50,8 @@ Exit code is `1` when a vulnerability ≥ `--fail-on` (default `high`) is found,
 | `--no-cache` | disable the on-disk response and scan cache |
 | `-q, --quiet` | only print the final summary |
 
+`--fail-on <level>` remains as a hidden alias for `--fail-on-vuln`.
+
 ## What it checks
 
 1. **Import scan** – `oxc-parser` AST walk (static/dynamic `import`, `require`, `export … from`, `import x = require`, `import()` types,
@@ -57,9 +61,10 @@ Exit code is `1` when a vulnerability ≥ `--fail-on` (default `high`) is found,
    (ESLint/Babel/Prettier/tsconfig `types`/`extends`, etc.) with plugin-naming conventions. `@types/*` follow their runtime package.
    A declared dependency also counts as used when another installed package requires it via `peerDependencies`.
    Skips Node built-ins, relative paths, tsconfig `paths`/`baseUrl` aliases, and workspace packages.
-2. **Risk tracer** – npm lockfile v2/v3, `pnpm-lock.yaml` v9 or `yarn.lock` v1 → graph with prod/dev classification
+2. **Risk tracer** – npm lockfile v2/v3, `pnpm-lock.yaml` v6/v9, or `yarn.lock` v1/Berry → graph with prod/dev classification
    (reachable from `dependencies` ⇒ prod). OSV.dev batch query (CVE id, severity, patched versions; CVSS v3 computed
-   when no label exists), lockfile + registry deprecation, abandonment (no release/metadata change for N years).
+   when no label exists), lockfile + registry deprecation, abandonment (no release/metadata change for N years), and
+   npm/pnpm install-script metadata. Failed OSV checks are `unverified`, never `clean`.
    Reverse BFS gives the shortest `root → … → leaf` path for each direct dependency. Redundant/ineffective
    `overrides` / `pnpm.overrides` / `resolutions` are detected.
 3. **Fix resolver** – per issue and root dependency, candidates are ranked:
@@ -69,10 +74,12 @@ Exit code is `1` when a vulnerability ≥ `--fail-on` (default `high`) is found,
    Overrides are minimal (`^fixed`, scoped by major when several majors are installed) and the target version is re-verified on OSV,
    ignoring withdrawn advisories. Alternatives come from npm search (relevance, downloads, recency) filtered/scored with deps.dev
    (advisories, publish date, transitive count/depth, and "doesn't still pull the bad leaf"), and require keyword overlap with the
-   package they replace. Suggestions are split into **safe** commands and **needs review** changes, and every command is generated
-   for the detected package manager (`npm`, `pnpm` or `yarn`).
+   package they replace. Suggestions are ranked by confidence and blast radius, split into **auto-apply**, **review soon** and
+   **investigate** tiers, and every command is generated for the detected package manager (`npm`, `pnpm` or `yarn`).
+   Transitive packages that are merely old are counted in the stats but hidden unless `--all-abandoned` is set.
 4. **Reports** – terminal summary, Markdown (always), JSON, and a static HTML report whose resolution table supports
-   client-side search, severity/scope filters, and click-to-sort columns.
+   client-side search, severity/scope filters, and click-to-sort columns. Findings include confidence, affected files and
+   root count, and commands are grouped into **auto-apply**, **review soon** and **investigate**.
 
 ## Caching and performance
 
@@ -113,4 +120,5 @@ CI runs the build and tests on Node 18, 20 and 22.
 - Upgrade simulation resolves the *max* version each declared range allows, not npm's full dedupe algorithm; always re-run your install and tests.
 - Newly published candidate versions can have advisories OSV doesn't know yet; alternatives are leads, not proof of API compatibility.
 - Unused detection can't see packages loaded purely by runtime convention — use `--ignore`.
-- npm `package-lock.json` v1 is not supported (`npm install --package-lock-only` upgrades it). pnpm lockfile v9 and Yarn v1 are supported.
+- npm `package-lock.json` v1 and pnpm lockfiles older than v6 are not supported; regenerate them with your package manager.
+- Yarn Berry `patch:` / `workspace:` dependency protocols are parsed on a best-effort basis.

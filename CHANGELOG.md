@@ -4,7 +4,41 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.1] - Unreleased
+## [0.1.2] - Unreleased
+
+### Added
+
+- Triage tiers (**auto-apply**, **review soon**, **investigate**) in Markdown, HTML, terminal and JSON, plus
+  confidence, affected source files and root count on every resolution.
+- `--fail-on-hygiene` for `deprecated`, `abandoned`, `unused`, `phantom` and `overrides`; `--fail-on-vuln` replaces
+  `--fail-on` as the preferred vulnerability threshold (the old flag remains a hidden alias).
+- `--strict` exits `2` when OSV/registry data is incomplete, and reports now expose `meta.dataComplete`.
+- npm/pnpm `hasInstallScript` metadata in reports.
+- pnpm lockfile v6 support and Yarn Berry (`__metadata`) lockfile support, with clear errors for unsupported formats.
+
+### Changed
+
+- CI predicates read raw findings, so a high-severity advisory can no longer be hidden by display filtering.
+- Failed OSV checks are `unverified`, never `clean`; upgrade and override candidates are re-checked against OSV and
+  deprecation before being recommended.
+- Alternative-package suggestions require named replacements plus health/similarity/download/maintainer gates, and are
+  limited to deprecated packages or vulnerable packages with no direct fix. Weak matches are labelled as leads.
+- Transitive packages that are only abandoned stay in the stats but are hidden unless `--all-abandoned` is set; direct
+  abandoned packages get a done-vs-dead note.
+- Peer dependencies are followed during trace/simulation instead of being treated as dropped sub-trees.
+
+### Fixed
+
+- `--fail-on-hygiene unused|phantom` now checks the actual unused/phantom sections instead of looking for those kinds in
+  resolution findings.
+- `--max-roots` rejects non-integer or `< 1` values.
+
+### Tests
+
+- Fixtures for 165 stable transitive abandoned packages, false-positive alternatives, pnpm v6/v9, Yarn Berry and
+  hygiene-default CI behaviour.
+
+## [0.1.1] - 2025-12-03
 
 ### Added
 
