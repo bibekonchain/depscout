@@ -11,6 +11,8 @@ export interface Slim {
   versions: string[];
   stable: string[]; // sorted ascending, no prereleases
   deprecated: Record<string, string>;
+  maintainers: number;
+  provenance: boolean;
   /** version -> (dependencies + optionalDependencies); only when requested */
   deps?: Record<string, Record<string, string>>;
 }
@@ -54,7 +56,14 @@ export class Registry {
       if (keepDeps) deps[v] = { ...(m?.dependencies ?? {}), ...(m?.optionalDependencies ?? {}), ...(m?.peerDependencies ?? {}) };
     }
     const stable = versions.filter((v) => semver.valid(v) && !semver.prerelease(v)).sort(semver.compare);
-    return { name, latest: raw['dist-tags']?.latest, modified: raw.modified, versions, stable, deprecated, deps: keepDeps ? deps : undefined };
+    const latest = raw['dist-tags']?.latest;
+    const latestManifest = latest ? raw.versions[latest] : undefined;
+    const provenance = Boolean(latestManifest?.dist?.attestations || latestManifest?.dist?.provenance);
+    return {
+      name, latest, modified: raw.modified, versions, stable, deprecated,
+      maintainers: Array.isArray(raw.maintainers) ? raw.maintainers.length : 0,
+      provenance, deps: keepDeps ? deps : undefined,
+    };
   }
 
   search(text: string, size = 20): Promise<{ objects: SearchObject[] } | null> {

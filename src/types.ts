@@ -33,7 +33,10 @@ export interface AlternativeCandidate {
   lastPublish?: string;
   depCount?: number;
   depDepth?: number;
-  breakdown: { relevance: number; downloads: number; recency: number; depth: number };
+  breakdown: {
+    relevance: number; downloads: number; recency: number; depth: number;
+    maintainers: number; downloadRatio: number; similarity: number;
+  };
 }
 
 export interface Recommendation {

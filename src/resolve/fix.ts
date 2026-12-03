@@ -148,11 +148,11 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
   const rows: Resolution[] = [];
   const altCache = new Map<string, Promise<Awaited<ReturnType<typeof findAlternatives>>>>();
   let altBudget = 20;
-  const alts = (rootName: string, avoid?: string) => {
-    const k = `${rootName}|${avoid ?? ''}`;
+  const alts = (rootName: string, avoid?: string, deprecatedMessage?: string) => {
+    const k = `${rootName}|${avoid ?? ''}|${deprecatedMessage ?? ''}`;
     if (!altCache.has(k)) {
       if (altBudget-- <= 0 || !ctx.registry) return Promise.resolve([]);
-      altCache.set(k, findAlternatives(rootName, { registry: ctx.registry, depsdev: ctx.depsdev, maxAgeYears: ctx.opts.maxAgeYears, avoid }));
+      altCache.set(k, findAlternatives(rootName, { registry: ctx.registry, depsdev: ctx.depsdev, maxAgeYears: ctx.opts.maxAgeYears, avoid, deprecatedMessage }));
     }
     return altCache.get(k)!;
   };
@@ -223,15 +223,19 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
 
       let best = opts.sort((a, b) => a.rank - b.rank)[0];
       let altList: Awaited<ReturnType<typeof findAlternatives>> = [];
-      if (ctx.opts.alternatives && (!best || best.rank >= 4) && !ctx.unused.has(root.name)) {
-        altList = await alts(root.name, hops.length ? f.name : undefined);
+      const kinds = new Set(f.issues.map((i) => i.kind));
+      const abandonedOnly = kinds.size === 1 && kinds.has('abandoned');
+      const noFix = !best || best.type === 'manual' || best.rank >= 4;
+      if (ctx.opts.alternatives && !abandonedOnly && (kinds.has('deprecated') || (kinds.has('vuln') && noFix)) && !ctx.unused.has(root.name)) {
+        const depMessage = f.issues.find((i) => i.kind === 'deprecated')?.summary;
+        altList = await alts(root.name, hops.length ? f.name : undefined, depMessage);
         const a = altList[0];
         if (a) {
           opts.push({
             type: 'alternative', rank: 6, others: [], target: `${a.name}@${a.version}`, alternatives: altList,
             title: `Switch ${root.name} → ${a.name}`,
             command: `${removeCmd(ctx.pm, root.name)} && ${addCmd(ctx.pm, a.name, root.kind === 'dev')}`,
-            explanation: `Candidate drop-in (score ${a.score}): ${a.depCount !== undefined ? `${a.depCount} transitive deps (depth ${a.depDepth}), ` : ''}${a.depCount !== undefined ? 'no known advisories' : 'advisory and dependency data unavailable (deps.dev unreachable)'}${a.lastPublish ? `, last published ${a.lastPublish}` : ''}${hops.length && a.depCount !== undefined ? `, and it does not pull ${f.name}` : ''}. Matched by keywords only — verify API compatibility before migrating.`,
+            explanation: `Lead — verify API compatibility before migrating (score ${a.score}): ${a.depCount !== undefined ? `${a.depCount} transitive deps (depth ${a.depDepth}), no known advisories` : 'advisory and dependency data unavailable (deps.dev unreachable)'}${a.lastPublish ? `, last published ${a.lastPublish}` : ''}${hops.length && a.depCount !== undefined ? `, and it does not pull ${f.name}` : ''}.`,
           });
         }
       }

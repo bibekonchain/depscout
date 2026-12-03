@@ -55,7 +55,7 @@ export function renderMarkdown(r: AuditReport): string {
     L.push('');
     const withAlts = r.resolutions.filter((x) => x.recommendation.alternatives?.length);
     if (withAlts.length) {
-      L.push('### Alternative candidates', '', 'Ranked by relevance, monthly downloads, recency and dependency footprint (deps.dev). Treat as leads, not guarantees of API compatibility.', '');
+      L.push('### Alternative candidates', '', 'Lead — verify API compatibility before migrating. Ranked by keyword/description similarity, maintainer/provenance health, monthly downloads, recency and dependency footprint.', '');
       const seen = new Set<string>();
       for (const x of withAlts) {
         if (seen.has(x.rootDep)) continue;
