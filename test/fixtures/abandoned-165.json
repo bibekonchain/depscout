@@ -1,0 +1,3137 @@
+[
+  {
+    "key": "old-0@1.0.0",
+    "name": "old-0",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-0"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-1@1.0.0",
+    "name": "old-1",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-1"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-2@1.0.0",
+    "name": "old-2",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-2"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-3@1.0.0",
+    "name": "old-3",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-3"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-4@1.0.0",
+    "name": "old-4",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-4"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-5@1.0.0",
+    "name": "old-5",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-5"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-6@1.0.0",
+    "name": "old-6",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-6"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-7@1.0.0",
+    "name": "old-7",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-7"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-8@1.0.0",
+    "name": "old-8",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-8"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-9@1.0.0",
+    "name": "old-9",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-9"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-10@1.0.0",
+    "name": "old-10",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-10"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-11@1.0.0",
+    "name": "old-11",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-11"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-12@1.0.0",
+    "name": "old-12",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-12"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-13@1.0.0",
+    "name": "old-13",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-13"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-14@1.0.0",
+    "name": "old-14",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-14"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-15@1.0.0",
+    "name": "old-15",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-15"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-16@1.0.0",
+    "name": "old-16",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-16"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-17@1.0.0",
+    "name": "old-17",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-17"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-18@1.0.0",
+    "name": "old-18",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-18"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-19@1.0.0",
+    "name": "old-19",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-19"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-20@1.0.0",
+    "name": "old-20",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-20"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-21@1.0.0",
+    "name": "old-21",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-21"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-22@1.0.0",
+    "name": "old-22",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-22"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-23@1.0.0",
+    "name": "old-23",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-23"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-24@1.0.0",
+    "name": "old-24",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-24"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-25@1.0.0",
+    "name": "old-25",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-25"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-26@1.0.0",
+    "name": "old-26",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-26"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-27@1.0.0",
+    "name": "old-27",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-27"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-28@1.0.0",
+    "name": "old-28",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-28"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-29@1.0.0",
+    "name": "old-29",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-29"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-30@1.0.0",
+    "name": "old-30",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-30"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-31@1.0.0",
+    "name": "old-31",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-31"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-32@1.0.0",
+    "name": "old-32",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-32"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-33@1.0.0",
+    "name": "old-33",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-33"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-34@1.0.0",
+    "name": "old-34",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-34"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-35@1.0.0",
+    "name": "old-35",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-35"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-36@1.0.0",
+    "name": "old-36",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-36"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-37@1.0.0",
+    "name": "old-37",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-37"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-38@1.0.0",
+    "name": "old-38",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-38"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-39@1.0.0",
+    "name": "old-39",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-39"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-40@1.0.0",
+    "name": "old-40",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-40"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-41@1.0.0",
+    "name": "old-41",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-41"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-42@1.0.0",
+    "name": "old-42",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-42"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-43@1.0.0",
+    "name": "old-43",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-43"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-44@1.0.0",
+    "name": "old-44",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-44"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-45@1.0.0",
+    "name": "old-45",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-45"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-46@1.0.0",
+    "name": "old-46",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-46"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-47@1.0.0",
+    "name": "old-47",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-47"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-48@1.0.0",
+    "name": "old-48",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-48"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-49@1.0.0",
+    "name": "old-49",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-49"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-50@1.0.0",
+    "name": "old-50",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-50"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-51@1.0.0",
+    "name": "old-51",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-51"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-52@1.0.0",
+    "name": "old-52",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-52"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-53@1.0.0",
+    "name": "old-53",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-53"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-54@1.0.0",
+    "name": "old-54",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-54"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-55@1.0.0",
+    "name": "old-55",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-55"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-56@1.0.0",
+    "name": "old-56",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-56"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-57@1.0.0",
+    "name": "old-57",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-57"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-58@1.0.0",
+    "name": "old-58",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-58"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-59@1.0.0",
+    "name": "old-59",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-59"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-60@1.0.0",
+    "name": "old-60",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-60"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-61@1.0.0",
+    "name": "old-61",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-61"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-62@1.0.0",
+    "name": "old-62",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-62"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-63@1.0.0",
+    "name": "old-63",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-63"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-64@1.0.0",
+    "name": "old-64",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-64"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-65@1.0.0",
+    "name": "old-65",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-65"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-66@1.0.0",
+    "name": "old-66",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-66"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-67@1.0.0",
+    "name": "old-67",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-67"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-68@1.0.0",
+    "name": "old-68",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-68"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-69@1.0.0",
+    "name": "old-69",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-69"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-70@1.0.0",
+    "name": "old-70",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-70"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-71@1.0.0",
+    "name": "old-71",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-71"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-72@1.0.0",
+    "name": "old-72",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-72"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-73@1.0.0",
+    "name": "old-73",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-73"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-74@1.0.0",
+    "name": "old-74",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-74"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-75@1.0.0",
+    "name": "old-75",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-75"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-76@1.0.0",
+    "name": "old-76",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-76"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-77@1.0.0",
+    "name": "old-77",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-77"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-78@1.0.0",
+    "name": "old-78",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-78"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-79@1.0.0",
+    "name": "old-79",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-79"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-80@1.0.0",
+    "name": "old-80",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-80"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-81@1.0.0",
+    "name": "old-81",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-81"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-82@1.0.0",
+    "name": "old-82",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-82"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-83@1.0.0",
+    "name": "old-83",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-83"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-84@1.0.0",
+    "name": "old-84",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-84"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-85@1.0.0",
+    "name": "old-85",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-85"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-86@1.0.0",
+    "name": "old-86",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-86"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-87@1.0.0",
+    "name": "old-87",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-87"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-88@1.0.0",
+    "name": "old-88",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-88"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-89@1.0.0",
+    "name": "old-89",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-89"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-90@1.0.0",
+    "name": "old-90",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-90"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-91@1.0.0",
+    "name": "old-91",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-91"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-92@1.0.0",
+    "name": "old-92",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-92"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-93@1.0.0",
+    "name": "old-93",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-93"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-94@1.0.0",
+    "name": "old-94",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-94"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-95@1.0.0",
+    "name": "old-95",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-95"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-96@1.0.0",
+    "name": "old-96",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-96"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-97@1.0.0",
+    "name": "old-97",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-97"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-98@1.0.0",
+    "name": "old-98",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-98"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-99@1.0.0",
+    "name": "old-99",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-99"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-100@1.0.0",
+    "name": "old-100",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-100"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-101@1.0.0",
+    "name": "old-101",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-101"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-102@1.0.0",
+    "name": "old-102",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-102"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-103@1.0.0",
+    "name": "old-103",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-103"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-104@1.0.0",
+    "name": "old-104",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-104"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-105@1.0.0",
+    "name": "old-105",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-105"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-106@1.0.0",
+    "name": "old-106",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-106"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-107@1.0.0",
+    "name": "old-107",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-107"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-108@1.0.0",
+    "name": "old-108",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-108"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-109@1.0.0",
+    "name": "old-109",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-109"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-110@1.0.0",
+    "name": "old-110",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-110"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-111@1.0.0",
+    "name": "old-111",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-111"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-112@1.0.0",
+    "name": "old-112",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-112"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-113@1.0.0",
+    "name": "old-113",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-113"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-114@1.0.0",
+    "name": "old-114",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-114"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-115@1.0.0",
+    "name": "old-115",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-115"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-116@1.0.0",
+    "name": "old-116",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-116"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-117@1.0.0",
+    "name": "old-117",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-117"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-118@1.0.0",
+    "name": "old-118",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-118"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-119@1.0.0",
+    "name": "old-119",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-119"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-120@1.0.0",
+    "name": "old-120",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-120"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-121@1.0.0",
+    "name": "old-121",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-121"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-122@1.0.0",
+    "name": "old-122",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-122"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-123@1.0.0",
+    "name": "old-123",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-123"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-124@1.0.0",
+    "name": "old-124",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-124"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-125@1.0.0",
+    "name": "old-125",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-125"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-126@1.0.0",
+    "name": "old-126",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-126"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-127@1.0.0",
+    "name": "old-127",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-127"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-128@1.0.0",
+    "name": "old-128",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-128"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-129@1.0.0",
+    "name": "old-129",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-129"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-130@1.0.0",
+    "name": "old-130",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-130"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-131@1.0.0",
+    "name": "old-131",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-131"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-132@1.0.0",
+    "name": "old-132",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-132"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-133@1.0.0",
+    "name": "old-133",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-133"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-134@1.0.0",
+    "name": "old-134",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-134"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-135@1.0.0",
+    "name": "old-135",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-135"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-136@1.0.0",
+    "name": "old-136",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-136"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-137@1.0.0",
+    "name": "old-137",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-137"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-138@1.0.0",
+    "name": "old-138",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-138"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-139@1.0.0",
+    "name": "old-139",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-139"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-140@1.0.0",
+    "name": "old-140",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-140"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-141@1.0.0",
+    "name": "old-141",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-141"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-142@1.0.0",
+    "name": "old-142",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-142"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-143@1.0.0",
+    "name": "old-143",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-143"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-144@1.0.0",
+    "name": "old-144",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-144"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-145@1.0.0",
+    "name": "old-145",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-145"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-146@1.0.0",
+    "name": "old-146",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-146"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-147@1.0.0",
+    "name": "old-147",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-147"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-148@1.0.0",
+    "name": "old-148",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-148"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-149@1.0.0",
+    "name": "old-149",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-149"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-150@1.0.0",
+    "name": "old-150",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-150"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-151@1.0.0",
+    "name": "old-151",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-151"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-152@1.0.0",
+    "name": "old-152",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-152"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-153@1.0.0",
+    "name": "old-153",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-153"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-154@1.0.0",
+    "name": "old-154",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-154"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-155@1.0.0",
+    "name": "old-155",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-155"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-156@1.0.0",
+    "name": "old-156",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-156"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-157@1.0.0",
+    "name": "old-157",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-157"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-158@1.0.0",
+    "name": "old-158",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-158"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-159@1.0.0",
+    "name": "old-159",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-159"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-160@1.0.0",
+    "name": "old-160",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-160"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-161@1.0.0",
+    "name": "old-161",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-161"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-162@1.0.0",
+    "name": "old-162",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-162"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-163@1.0.0",
+    "name": "old-163",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-163"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  },
+  {
+    "key": "old-164@1.0.0",
+    "name": "old-164",
+    "version": "1.0.0",
+    "scope": "dev",
+    "nodeIds": [
+      "node_modules/old-164"
+    ],
+    "issues": [
+      {
+        "kind": "abandoned",
+        "id": "abandoned",
+        "severity": "LOW",
+        "summary": "No release since 2019-01-01 (7.0 years)",
+        "fixedVersions": []
+      }
+    ],
+    "confidence": "low"
+  }
+]

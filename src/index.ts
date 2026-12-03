@@ -8,7 +8,7 @@ import { info, warn } from './util/log.js';
 import { OsvClient } from './api/osv.js';
 import { Registry } from './api/registry.js';
 import { DepsDev } from './api/depsdev.js';
-import { buildGraph } from './lock/graph.js';
+import { buildGraph, type Graph } from './lock/graph.js';
 import { buildPnpmGraph } from './lock/pnpm.js';
 import { buildYarnGraph } from './lock/yarn.js';
 import { detectPackageManager, installCmd, overrideField, removeCmd } from './util/pm.js';
@@ -45,6 +45,11 @@ export const TOOL = `dep-check ${VERSION}`;
 
 async function readJson(file: string): Promise<any | null> {
   try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return null; }
+}
+
+/** A transitive package that is only old is stats-only unless --all-abandoned is set. */
+export function isActionableFinding(f: Finding, graph: Pick<Graph, 'roots'>, allAbandoned: boolean): boolean {
+  return allAbandoned || f.issues.some((i) => i.kind !== 'abandoned') || f.nodeIds.some((id) => graph.roots.has(id));
 }
 
 export async function runAudit(o: AuditOptions): Promise<AuditReport> {
@@ -113,8 +118,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     const direct = new Set([...graph.roots.values()].map((r) => r.name));
     score = computeScore(risk.findings, scan.unused, scan.phantom, redundant, direct);
     // Transitive packages that are merely "old" are counted in the stats but only expanded with --all-abandoned.
-    const actionable = risk.findings.filter((f) =>
-      o.allAbandoned || f.issues.some((i) => i.kind !== 'abandoned') || f.nodeIds.some((id) => graph!.roots.has(id)));
+    const actionable = risk.findings.filter((f) => isActionableFinding(f, graph!, o.allAbandoned));
     const hidden = risk.findings.length - actionable.length;
     if (hidden > 0) warnings.push(`${hidden} transitive package(s) flagged only as "no release in ${o.maxAgeYears}+ years" are in the stats only: not scored or listed as actionable risk; use --all-abandoned to include them.`);
     if (actionable.length) {
@@ -172,12 +176,10 @@ export function exceedsVuln(report: AuditReport, level: Severity | 'none'): bool
 
 export function exceedsHygiene(report: AuditReport, kind: HygieneKind): boolean {
   if (kind === 'none') return false;
-  const issueKinds: Record<Exclude<HygieneKind, 'none' | 'overrides'>, HygieneKind> = {
-    deprecated: 'deprecated', abandoned: 'abandoned', unused: 'unused', phantom: 'phantom',
-  };
+  if (kind === 'unused') return report.unused.length > 0;
+  if (kind === 'phantom') return report.phantom.length > 0;
   if (kind === 'overrides') return report.redundantOverrides.length > 0;
-  const wanted = issueKinds[kind];
-  return report.findings.some((f) => f.issues.some((i) => i.kind === wanted));
+  return report.findings.some((f) => f.issues.some((i) => i.kind === kind));
 }
 
 /** Backwards-compatible alias: CI severity check now reads raw findings, not resolution rows. */

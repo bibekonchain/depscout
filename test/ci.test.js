@@ -21,7 +21,8 @@ test('CI predicates read raw findings, not resolution rows', () => {
 test('hygiene predicates cover issue kinds and overrides', () => {
   assert.equal(exceedsHygiene(report([{ issues: [{ kind: 'deprecated' }] }]), 'deprecated'), true);
   assert.equal(exceedsHygiene(report([{ issues: [{ kind: 'abandoned' }] }]), 'abandoned'), true);
-  assert.equal(exceedsHygiene(report([{ issues: [{ kind: 'unused' }] }]), 'unused'), true);
+  assert.equal(exceedsHygiene({ ...report([]), unused: [{ name: 'x' }] }, 'unused'), true);
+  assert.equal(exceedsHygiene({ ...report([]), phantom: [{ name: 'x' }] }, 'phantom'), true);
   assert.equal(exceedsHygiene(report([{ issues: [{ kind: 'vuln', severity: 'HIGH' }] }]), 'deprecated'), false);
   assert.equal(exceedsHygiene(report([], [{ key: 'x', value: '1' }]), 'overrides'), true);
   assert.equal(exceedsHygiene(report([], []), 'none'), false);
