@@ -54,11 +54,12 @@ export function renderMarkdown(r: AuditReport): string {
   L.push('## Vulnerability & Deprecation Resolution Table', '');
   if (!r.resolutions.length) L.push('No vulnerable, deprecated or abandoned packages found. ✅', '');
   else {
-    L.push('| Package | Scope | Issue | Root → leaf path | Recommended fix | How it solves the issue |', '|---|---|---|---|---|---|');
+    L.push('| Package | Scope | Confidence | Issue | Root → leaf path | Recommended fix | How it solves the issue |', '|---|---|---|---|---|---|---|');
     for (const x of r.resolutions) {
       const rec = x.recommendation;
       const fix = `**${rec.title}**<br>\`${cell(rec.command)}\`${rec.others.length ? `<br>_also considered: ${cell(rec.others.join('; '))}_` : ''}`;
-      L.push(`| \`${x.name}@${x.version}\` | ${x.scope} | ${cell(x.issues.map(issueLabel).join('\n'))}${x.note ? `<br>_${cell(x.note)}_` : ''} | \`${x.path.join(' → ')}\`${x.extraRoots ? ` _(+${x.extraRoots} more roots)_` : ''} | ${fix} | ${cell(rec.explanation)} |`);
+      const files = x.affectedFiles.length ? `<br>_imported by: ${cell(x.affectedFiles.slice(0, 3).map((f) => `\`${f}\``).join(', '))}${x.affectedFiles.length > 3 ? ` +${x.affectedFiles.length - 3}` : ''}_` : '';
+      L.push(`| \`${x.name}@${x.version}\` | ${x.scope} | ${x.confidence} | ${cell(x.issues.map(issueLabel).join('\n'))}${x.note ? `<br>_${cell(x.note)}_` : ''}${files} | \`${x.path.join(' → ')}\` (${x.rootCount} root${x.rootCount === 1 ? '' : 's'})${x.extraRoots ? ` _(+${x.extraRoots} more analysed separately)_` : ''} | ${fix} | ${cell(rec.explanation)} |`);
     }
     L.push('');
     const withAlts = r.resolutions.filter((x) => x.recommendation.alternatives?.length);
@@ -78,9 +79,12 @@ export function renderMarkdown(r: AuditReport): string {
   if (Object.keys(r.overridesSnippet).length) {
     L.push('## Suggested overrides', '', `Merge into package.json, then run \`${r.meta.packageManager} install\`:`, '', '```json', JSON.stringify(overrideDoc(r.meta.packageManager, r.overridesSnippet), null, 2), '```', '');
   }
-  if (r.commands.length) L.push('## Quick commands (safe)', '', 'These only remove unused packages, refresh the lockfile, or apply in-range upgrades:', '', '```sh', ...r.commands, '```', '');
-  if (r.needsReview.length) {
-    L.push('## Needs review', '', '> ⚠️ These change versions across ranges or replace packages. Review the diff and run your tests before applying.', '', '```sh', ...r.needsReview, '```', '');
+  if (r.triage.auto.length) L.push('## Auto-apply', '', 'Remove unused packages, refresh the lockfile, or apply in-range upgrades:', '', '```sh', ...r.triage.auto, '```', '');
+  if (r.triage.reviewSoon.length) {
+    L.push('## Review soon', '', '> ⚠️ These change versions across ranges or replace packages. Review the diff and run your tests before applying.', '', '```sh', ...r.triage.reviewSoon, '```', '');
+  }
+  if (r.triage.investigate.length) {
+    L.push('## Investigate', '', '> These need human judgement before any command is run.', '', '```sh', ...r.triage.investigate, '```', '');
   }
   if (r.meta.warnings.length) L.push('## Notes', '', ...r.meta.warnings.map((w) => `- ${w}`), '');
   L.push(`_Scanned ${r.meta.filesScanned} source/config files._`, '');

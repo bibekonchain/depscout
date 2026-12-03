@@ -18,11 +18,17 @@ export function printSummary(r: AuditReport, files: string[]): void {
     out.push('', pc.bold('Top issues'));
     for (const x of r.resolutions.slice(0, 8)) {
       const top = [...x.issues].sort((a, b) => ['UNKNOWN', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].indexOf(b.severity) - ['UNKNOWN', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].indexOf(a.severity))[0];
-      out.push(`  ${sevColor(top.severity, top.kind === 'vuln' ? `${top.id} ${top.severity}` : top.kind)} ${pc.bold(`${x.name}@${x.version}`)} ${pc.dim(`[${x.scope}]`)}`);
-      out.push(pc.dim(`    ${x.path.join(' → ')}`));
-      out.push(`    ${pc.cyan('fix:')} ${x.recommendation.title}`);
+      out.push(`  ${sevColor(top.severity, top.kind === 'vuln' ? `${top.id} ${top.severity}` : top.kind)} ${pc.bold(`${x.name}@${x.version}`)} ${pc.dim(`[${x.scope}] ${x.confidence} confidence`)}`);
+      out.push(pc.dim(`    ${x.path.join(' → ')} (${x.rootCount} root${x.rootCount === 1 ? '' : 's'})`));
+      if (x.affectedFiles.length) out.push(pc.dim(`    imported by: ${x.affectedFiles.slice(0, 3).join(', ')}${x.affectedFiles.length > 3 ? ` +${x.affectedFiles.length - 3}` : ''}`));
+      out.push(`    ${pc.cyan(`fix [${x.tier}]:`)} ${x.recommendation.title}`);
     }
     if (r.resolutions.length > 8) out.push(pc.dim(`  …and ${r.resolutions.length - 8} more in the report`));
+  }
+  for (const [title, cmds] of [['Auto-apply', r.triage.auto], ['Review soon', r.triage.reviewSoon], ['Investigate', r.triage.investigate]] as const) {
+    if (!cmds.length) continue;
+    out.push('', pc.bold(title));
+    for (const cmd of cmds) out.push(pc.dim(`  ${cmd}`));
   }
   for (const w of r.meta.warnings) out.push(pc.yellow(`! ${w}`));
   out.push('', ...files.map((f) => `${pc.green('✔')} wrote ${f}`), '');

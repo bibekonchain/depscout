@@ -10,9 +10,9 @@ export function renderHtml(r: AuditReport): string {
     const sev = Math.max(0, ...x.issues.map((i) => (i.kind === 'vuln' ? RANK[i.severity] ?? 1 : 0)));
     return `<tr class="res-row" data-sev="${sev}" data-scope="${esc(x.scope)}" data-name="${esc(`${x.name}@${x.version}`.toLowerCase())}" data-path="${esc(x.path.join(' ').toLowerCase())}">
 <td><code>${esc(x.name)}@${esc(x.version)}</code></td><td>${x.scope}</td>
-<td>${x.issues.map((i) => `<div class="sev ${i.severity}"><b>${esc(i.id)}</b> ${i.kind === 'vuln' ? `(${i.severity})` : ''} ${esc(i.summary)}${i.fixedVersions.length ? ` <i>fixed in ${esc(i.fixedVersions.join(', '))}</i>` : ''}</div>`).join('')}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}</td>
+<td>${x.issues.map((i) => `<div class="sev ${i.severity}"><b>${esc(i.id)}</b> ${i.kind === 'vuln' ? `(${i.severity})` : ''} ${esc(i.summary)}${i.fixedVersions.length ? ` <i>fixed in ${esc(i.fixedVersions.join(', '))}</i>` : ''}</div>`).join('')}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}${x.affectedFiles.length ? `<div class="muted">imported by: ${esc(x.affectedFiles.slice(0, 3).join(', '))}${x.affectedFiles.length > 3 ? ` +${x.affectedFiles.length - 3}` : ''}</div>` : ''}<div class="muted">${x.confidence} confidence · ${x.rootCount} root${x.rootCount === 1 ? '' : 's'}</div></td>
 <td><code>${esc(x.path.join(' → '))}</code>${x.extraRoots ? ` <i>+${x.extraRoots} more roots</i>` : ''}</td>
-<td><b>${esc(x.recommendation.title)}</b><br><code>${esc(x.recommendation.command)}</code></td>
+<td><b>${esc(x.recommendation.title)}</b> <span class="muted">[${esc(x.tier)}]</span><br><code>${esc(x.recommendation.command)}</code></td>
 <td>${esc(x.recommendation.explanation)}</td></tr>`;
   }).join('\n');
   const toolbar = r.resolutions.length ? `<div class="toolbar">
@@ -50,8 +50,9 @@ code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:12px}.sc
 <h2>Vulnerability &amp; deprecation resolution</h2>
 ${toolbar}
 <div class="scroll"><table id="res"><thead><tr><th>Package</th><th>Scope</th><th>Issue</th><th>Root → leaf path</th><th>Recommended fix</th><th>How it solves the issue</th></tr></thead><tbody>${rows}</tbody></table></div>
-${r.commands.length ? `<h2>Quick commands (safe)</h2><p class="muted">Remove unused packages, refresh the lockfile, or apply in-range upgrades.</p><pre><code>${esc(r.commands.join('\n'))}</code></pre>` : ''}
-${r.needsReview.length ? `<h2>Needs review</h2><p class="muted">These change versions across ranges or replace packages. Review the diff and run your tests before applying.</p><pre><code>${esc(r.needsReview.join('\n'))}</code></pre>` : ''}
+${r.triage.auto.length ? `<h2>Auto-apply</h2><p class="muted">Remove unused packages, refresh the lockfile, or apply in-range upgrades.</p><pre><code>${esc(r.triage.auto.join('\n'))}</code></pre>` : ''}
+${r.triage.reviewSoon.length ? `<h2>Review soon</h2><p class="muted">These change versions across ranges or replace packages. Review the diff and run your tests before applying.</p><pre><code>${esc(r.triage.reviewSoon.join('\n'))}</code></pre>` : ''}
+${r.triage.investigate.length ? `<h2>Investigate</h2><p class="muted">These need human judgement before any command is run.</p><pre><code>${esc(r.triage.investigate.join('\n'))}</code></pre>` : ''}
 ${Object.keys(r.overridesSnippet).length ? `<h2>Suggested overrides</h2><pre><code>${esc(JSON.stringify(overrideDoc(r.meta.packageManager, r.overridesSnippet), null, 2))}</code></pre>` : ''}
 ${r.meta.warnings.length ? `<h2>Notes</h2><ul>${r.meta.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
 <script>

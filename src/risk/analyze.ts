@@ -18,6 +18,9 @@ export interface RiskData {
 
 const truncate = (s: string, n = 160) => { const one = s.replace(/\s+/g, ' ').trim(); return one.length > n ? one.slice(0, n - 1) + '…' : one; };
 
+const confidenceOf = (issues: Issue[]): 'high' | 'medium' | 'low' =>
+  issues.some((i) => i.kind === 'vuln') ? 'high' : issues.some((i) => i.kind === 'deprecated') ? 'medium' : 'low';
+
 function vulnToIssue(v: OsvVuln, name: string): Issue {
   const cve = v.aliases?.find((a) => a.startsWith('CVE-'));
   return {
@@ -121,7 +124,7 @@ export async function analyzeRisk(
     const note = direct && issues.some((i) => i.kind === 'abandoned') && !issues.some((i) => i.kind === 'vuln')
       ? 'Done vs dead: stable/finished — no open advisories for the installed version, so age alone is not penalized.'
       : undefined;
-    findings.push({ key, name: p.name, version: p.version, scope, nodeIds: p.ids, issues, note });
+    findings.push({ key, name: p.name, version: p.version, scope, nodeIds: p.ids, issues, confidence: confidenceOf(issues), note });
   }
   return { findings, vulnDb, osvOk, osvComplete, osvStats, totals };
 }

@@ -90,8 +90,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   let score = computeScore([], scan.unused, scan.phantom, []);
   let redundant: AuditReport['redundantOverrides'] = [];
   const snippet: Record<string, string> = {};
-  const commands: string[] = [];
-  const needsReview: string[] = [];
+  const triage: AuditReport['triage'] = { auto: [], reviewSoon: [], investigate: [] };
 
   if (graph) {
     const risk = await analyzeRisk(graph, { osv, registry }, { maxAgeYears: o.maxAgeYears, timing: T });
@@ -122,6 +121,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
       info(`Resolving fixes for ${actionable.length} flagged packages…`);
       findings = await T.time('resolve', () => resolveFindings(actionable, {
         unused: new Set(scan.unused.map((u) => u.name)),
+        affectedFiles: scan.usageFiles,
         graph, registry, osv, depsdev, vulnDb: risk.vulnDb, pm,
         opts: { maxRoots: o.maxRoots, alternatives: o.alternatives && !o.offline, maxAgeYears: o.maxAgeYears },
       }));
@@ -135,15 +135,16 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     }
   }
 
-  if (scan.unused.length) commands.push(removeCmd(pm, scan.unused.map((u) => u.name)));
-  // Only low-risk fixes go in Quick commands; everything else is surfaced under "Needs review".
+  if (scan.unused.length) triage.auto.push(removeCmd(pm, scan.unused.map((u) => u.name)));
   for (const r of findings) {
     const rec = r.recommendation;
     if (!rec.command || rec.command === '—') continue;
-    const bucket = rec.safe ? commands : needsReview;
+    const bucket = rec.tier === 'auto' ? triage.auto : rec.tier === 'review-soon' ? triage.reviewSoon : triage.investigate;
     if (!bucket.includes(rec.command)) bucket.push(rec.command);
   }
-  if (Object.keys(snippet).length) needsReview.push(`# add the suggested "${overrideField(pm)}" block to package.json, then run: ${installCmd(pm)}`);
+  if (Object.keys(snippet).length) triage.reviewSoon.push(`# add the suggested "${overrideField(pm)}" block to package.json, then run: ${installCmd(pm)}`);
+  const commands = triage.auto;
+  const needsReview = [...triage.reviewSoon, ...triage.investigate];
   for (const w of http.failures.keys()) {
     warnings.push(`Some requests to ${w} failed after retries; related results may be incomplete.`);
     if (!o.offline) dataComplete = false;
@@ -160,7 +161,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   return {
     meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete },
     score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, installScripts, redundantOverrides: redundant,
-    resolutions: findings, overridesSnippet: snippet, commands, needsReview,
+    resolutions: findings, overridesSnippet: snippet, triage, commands, needsReview,
   };
 }
 

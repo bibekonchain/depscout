@@ -10,7 +10,7 @@ import { BUILTINS, cssSpecs, extractFromSource, toPackageName } from './imports.
 import { DEV_FILE_RE, jsonStrings, parseJsonc, walk, wordTokens, type ScanFile } from './files.js';
 import type { ScanCache } from './cache.js';
 
-export interface ScanResult { filesScanned: number; unused: UnusedDep[]; phantom: PhantomDep[] }
+export interface ScanResult { filesScanned: number; unused: UnusedDep[]; phantom: PhantomDep[]; usageFiles: Record<string, string[]> }
 
 const SECTIONS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'] as const;
 const PKG_CONFIG_KEYS = ['eslintConfig', 'babel', 'jest', 'prettier', 'lint-staged', 'stylelint', 'ava', 'nyc', 'mocha', 'release', 'commitlint', 'husky', 'config'];
@@ -189,5 +189,6 @@ export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o:
   }
   unused.sort((a, b) => a.name.localeCompare(b.name));
   phantom.sort((a, b) => a.name.localeCompare(b.name));
-  return { filesScanned: files.length, unused, phantom };
+  const usageFiles = Object.fromEntries([...usage].map(([name, u]) => [name, [...u.files].sort()]));
+  return { filesScanned: files.length, unused, phantom, usageFiles };
 }

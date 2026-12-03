@@ -1,6 +1,6 @@
 import semver from 'semver';
 import type { Graph, RootDep } from '../lock/graph.js';
-import type { Finding, Recommendation, Resolution, Severity } from '../types.js';
+import type { Finding, FixTier, Recommendation, Resolution, Severity } from '../types.js';
 import { SEV_ORDER } from '../types.js';
 import type { OsvClient, OsvVuln } from '../api/osv.js';
 import { isAffected } from '../api/osv.js';
@@ -20,12 +20,19 @@ export interface FixCtx {
   vulnDb: Map<string, OsvVuln[]>;
   opts: { maxRoots: number; alternatives: boolean; maxAgeYears: number };
   unused: Set<string>;
+  affectedFiles: Record<string, string[]>;
   pm: PackageManager;
 }
 
 const maxSev = (f: Finding) => Math.max(...f.issues.map((i) => SEV_ORDER[i.severity]));
 const major = (v: string) => semver.major(v);
 const majorRange = (v: string) => (major(v) === 0 ? `0.${semver.minor(v)}` : String(major(v)));
+
+function tierOf(rec: Recommendation): FixTier {
+  if (rec.type === 'remove' || rec.type === 'refresh' || (rec.type === 'upgrade' && rec.safe)) return 'auto';
+  if (rec.type === 'override' || rec.type === 'upgrade') return 'review-soon';
+  return 'investigate';
+}
 
 function fixText(f: Finding): string {
   const parts: string[] = [];
@@ -244,12 +251,14 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
         type: 'manual', rank: 7, others: [], title: 'No automatic fix found',
         command: '—', explanation: `No patched version, upstream upgrade or clean alternative was found for ${f.name}@${f.version}. Monitor upstream, or accept/document the risk.`,
       };
-      best = { ...best, others: opts.filter((o) => o !== best).map((o) => o.title) };
+      const tier = tierOf(best);
+      best = { ...best, tier, others: opts.filter((o) => o !== best).map((o) => o.title) };
       if (best.type === 'override' && extra > 0) best.explanation += ` The override also covers ${extra} more root dependenc${extra === 1 ? 'y' : 'ies'} reaching this package.`;
 
       rows.push({
         name: f.name, version: f.version, scope: f.scope, issues: f.issues,
-        path: formatPath(p.chain), rootDep: root.name, rootKind: root.kind, extraRoots: extra, recommendation: best,
+        path: formatPath(p.chain), rootDep: root.name, rootKind: root.kind, extraRoots: extra, rootCount: paths.length,
+        confidence: f.confidence, affectedFiles: ctx.affectedFiles[root.name] ?? [], recommendation: best, tier,
         note: f.note,
       });
     }

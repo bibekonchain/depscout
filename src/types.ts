@@ -1,5 +1,7 @@
 export type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
 export type Scope = 'prod' | 'dev';
+export type Confidence = 'high' | 'medium' | 'low';
+export type FixTier = 'auto' | 'review-soon' | 'investigate';
 export type HygieneKind = 'deprecated' | 'abandoned' | 'unused' | 'phantom' | 'overrides' | 'none';
 export const SEV_ORDER: Record<Severity, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1, UNKNOWN: 0 };
 
@@ -20,6 +22,7 @@ export interface Finding {
   scope: Scope;
   nodeIds: string[];
   issues: Issue[];
+  confidence: Confidence;
   /** Human-readable context, e.g. why a direct "abandoned" package is done rather than dead. */
   note?: string;
 }
@@ -52,6 +55,7 @@ export interface Recommendation {
   major?: boolean;
   /** Safe to run without review: remove, lockfile refresh, or an in-range upgrade. */
   safe?: boolean;
+  tier?: FixTier;
   others: string[]; // other options considered
   alternatives?: AlternativeCandidate[];
 }
@@ -65,7 +69,11 @@ export interface Resolution {
   rootDep: string;
   rootKind: string;
   extraRoots: number;
+  rootCount: number;
+  confidence: Confidence;
+  affectedFiles: string[];
   recommendation: Recommendation;
+  tier: FixTier;
   note?: string;
 }
 
@@ -104,6 +112,7 @@ export interface AuditReport {
   redundantOverrides: RedundantOverride[];
   resolutions: Resolution[];
   overridesSnippet: Record<string, string>;
+  triage: { auto: string[]; reviewSoon: string[]; investigate: string[] };
   commands: string[];
   needsReview: string[];
 }
