@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Command, Option } from 'commander';
 import pc from 'picocolors';
-import { exceeds, runAudit, TOOL } from './index.js';
+import { exceedsHygiene, exceedsVuln, runAudit, TOOL } from './index.js';
 import { renderMarkdown } from './report/markdown.js';
 import { renderHtml } from './report/html.js';
 import { printSummary } from './report/terminal.js';
@@ -33,7 +33,9 @@ const program = new Command()
   .option('--strict', 'exit 2 when OSV/registry data is incomplete')
   .option('-q, --quiet', 'only print the final summary')
   .addOption(new Option('--timing', 'print per-phase durations to stderr').hideHelp())
-  .addOption(new Option('--fail-on <level>', 'exit 1 if a vulnerability at/above this severity exists').choices(['critical', 'high', 'medium', 'low', 'none']).default('high'));
+  .addOption(new Option('--fail-on-vuln <level>', 'exit 1 if a vulnerability at/above this severity exists').choices(['critical', 'high', 'medium', 'low', 'none']).default('high'))
+  .addOption(new Option('--fail-on-hygiene <kind>', 'exit 1 on hygiene findings (deprecated, abandoned, unused, phantom, overrides)').choices(['deprecated', 'abandoned', 'unused', 'phantom', 'overrides', 'none']).default('none'))
+  .addOption(new Option('--fail-on <level>', 'alias for --fail-on-vuln').choices(['critical', 'high', 'medium', 'low', 'none']).hideHelp());
 
 async function main() {
   const o = program.parse().opts();
@@ -60,9 +62,16 @@ async function main() {
     process.exitCode = 2;
     return;
   }
-  const level = String(o.failOn).toUpperCase() as Severity | 'NONE';
-  if (exceeds(report, level === 'NONE' ? 'none' : level)) {
-    console.error(pc.red(`✖ vulnerabilities at or above "${o.failOn}" found (use --fail-on none to disable).`));
+  const aliasLevel = program.getOptionValueSource('failOn') === 'cli' ? o.failOn : undefined;
+  const vulnRaw = String(aliasLevel ?? o.failOnVuln);
+  const level = vulnRaw.toUpperCase() as Severity | 'NONE';
+  if (exceedsVuln(report, level === 'NONE' ? 'none' : level)) {
+    console.error(pc.red(`✖ vulnerabilities at or above "${vulnRaw}" found (use --fail-on-vuln none to disable).`));
+    process.exitCode = 1;
+  }
+  const hygiene = String(o.failOnHygiene) as Parameters<typeof exceedsHygiene>[1];
+  if (exceedsHygiene(report, hygiene)) {
+    console.error(pc.red(`✖ "${hygiene}" hygiene findings found (use --fail-on-hygiene none to disable).`));
     process.exitCode = 1;
   }
 }

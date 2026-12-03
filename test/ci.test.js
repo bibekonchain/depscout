@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { exceeds, exceedsHygiene, exceedsVuln, runAudit } from '../dist/index.js';
 
 const report = (findings, redundantOverrides = []) => ({
@@ -30,4 +31,12 @@ test('runAudit rejects invalid --max-roots values', async () => {
   for (const maxRoots of [0, -1, 1.5, Number.NaN]) {
     await assert.rejects(() => runAudit({ cwd: process.cwd(), maxRoots }), /max-roots must be an integer >= 1/);
   }
+});
+
+test('CLI exposes split failure flags and keeps --fail-on as a hidden alias', () => {
+  const r = spawnSync(process.execPath, ['dist/cli.js', '--help'], { encoding: 'utf8' });
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /--fail-on-vuln <level>/);
+  assert.match(r.stdout, /--fail-on-hygiene <kind>/);
+  assert.doesNotMatch(r.stdout, /--fail-on <level>/);
 });
