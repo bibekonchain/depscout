@@ -30,6 +30,7 @@ const program = new Command()
   .option('--no-alternatives', 'skip the drop-in alternative search')
   .option('--offline', 'skip every network call (lockfile + source scan only)')
   .option('--no-cache', 'disable the on-disk response and scan cache')
+  .option('--strict', 'exit 2 when OSV/registry data is incomplete')
   .option('-q, --quiet', 'only print the final summary')
   .addOption(new Option('--timing', 'print per-phase durations to stderr').hideHelp())
   .addOption(new Option('--fail-on <level>', 'exit 1 if a vulnerability at/above this severity exists').choices(['critical', 'high', 'medium', 'low', 'none']).default('high'));
@@ -42,7 +43,7 @@ async function main() {
   const report = await runAudit({
     cwd, offline: !!o.offline, maxAgeYears: Number(o.maxAge), concurrency: Number(o.concurrency),
     ignore: o.ignore, exclude: o.exclude, maxRoots: Number(o.maxRoots), alternatives: o.alternatives !== false, allAbandoned: !!o.allAbandoned,
-    cache: o.cache !== false, timing,
+    strict: !!o.strict, cache: o.cache !== false, timing,
   });
 
   const mdPath = path.resolve(cwd, o.out);
@@ -54,6 +55,11 @@ async function main() {
 
   printSummary(report, written);
   if (timing.enabled) console.error('\n' + formatTiming(timing));
+  if (o.strict && !report.meta.dataComplete) {
+    console.error(pc.red('✖ incomplete data (OSV/registry requests failed); retry or omit --strict.'));
+    process.exitCode = 2;
+    return;
+  }
   const level = String(o.failOn).toUpperCase() as Severity | 'NONE';
   if (exceeds(report, level === 'NONE' ? 'none' : level)) {
     console.error(pc.red(`✖ vulnerabilities at or above "${o.failOn}" found (use --fail-on none to disable).`));

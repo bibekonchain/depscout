@@ -92,13 +92,27 @@ export function severityOf(v: OsvVuln): Severity {
   return 'UNKNOWN';
 }
 
+export interface OsvBatchResult {
+  /** "name@version" -> advisory ids. */
+  ids: Map<string, string[]>;
+  /** False when any batch chunk or pagination page failed. */
+  complete: boolean;
+  chunks: number;
+  failedChunks: number;
+  failedPages: number;
+}
+
 export class OsvClient {
   constructor(private http: Http) {}
 
-  /** Returns map "name@version" -> advisory ids, or null if OSV is unreachable. */
-  async queryBatch(pkgs: { name: string; version: string }[]): Promise<Map<string, string[]> | null> {
+  /**
+   * Returns every queried package plus a completeness flag. `null` means OSV was
+   * completely unreachable; a partial response is returned with `complete: false`.
+   */
+  async queryBatch(pkgs: { name: string; version: string }[]): Promise<OsvBatchResult | null> {
     const out = new Map<string, string[]>();
-    let failed = false;
+    let failedChunks = 0;
+    let failedPages = 0;
     const chunks: { name: string; version: string }[][] = [];
     for (let i = 0; i < pkgs.length; i += 500) chunks.push(pkgs.slice(i, i + 500));
     await Promise.all(chunks.map(async (chunk) => {
@@ -107,7 +121,7 @@ export class OsvClient {
         body: { queries: chunk.map((p) => ({ package: { name: p.name, ecosystem: 'npm' }, version: p.version })) },
         ttlMs: TTL.osv,
       });
-      if (!res) { failed = true; return; }
+      if (!res) { failedChunks++; return; }
       for (let i = 0; i < chunk.length; i++) {
         const r = res.results?.[i];
         const ids = new Set<string>((r?.vulns ?? []).map((x: any) => x.id));
@@ -118,13 +132,15 @@ export class OsvClient {
             body: { package: { name: chunk[i].name, ecosystem: 'npm' }, version: chunk[i].version, page_token: token },
             ttlMs: TTL.osv,
           });
+          if (!more) { failedPages++; break; }
           for (const x of more?.vulns ?? []) ids.add(x.id);
           token = more?.next_page_token;
         }
         out.set(`${chunk[i].name}@${chunk[i].version}`, [...ids]);
       }
     }));
-    return failed && out.size === 0 ? null : out;
+    if (chunks.length > 0 && failedChunks === chunks.length && out.size === 0) return null;
+    return { ids: out, complete: failedChunks === 0 && failedPages === 0, chunks: chunks.length, failedChunks, failedPages };
   }
 
   getVuln(id: string): Promise<OsvVuln | null> {

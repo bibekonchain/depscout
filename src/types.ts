@@ -85,7 +85,7 @@ export interface ScopeStats {
 }
 
 export interface AuditReport {
-  meta: { project: string; generatedAt: string; tool: string; offline: boolean; packageManager: 'npm' | 'pnpm' | 'yarn'; warnings: string[]; filesScanned: number };
+  meta: { project: string; generatedAt: string; tool: string; offline: boolean; packageManager: 'npm' | 'pnpm' | 'yarn'; warnings: string[]; filesScanned: number; dataComplete: boolean };
   score: { value: number; grade: string; breakdown: { label: string; penalty: number }[] };
   split: { prod: ScopeStats; dev: ScopeStats };
   /** Raw risk findings, before fix resolution/hiding. Used for CI predicates. */

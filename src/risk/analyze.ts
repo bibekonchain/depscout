@@ -11,6 +11,8 @@ export interface RiskData {
   findings: Finding[];
   vulnDb: Map<string, OsvVuln[]>; // package name -> advisories seen
   osvOk: boolean;
+  osvComplete: boolean;
+  osvStats: { chunks: number; failedChunks: number; failedPages: number; advisories: number; failedAdvisories: number; skipped: boolean };
   totals: { prod: number; dev: number };
 }
 
@@ -45,15 +47,24 @@ export async function analyzeRisk(
   const byId = new Map<string, OsvVuln>();
   const idsByPkg = new Map<string, string[]>();
   let osvOk = false;
+  let osvComplete = true;
+  let osvStats: RiskData['osvStats'] = { chunks: 0, failedChunks: 0, failedPages: 0, advisories: 0, failedAdvisories: 0, skipped: !clients.osv };
   if (clients.osv) {
     info(`Checking ${pkgs.size} package versions against OSV.dev…`);
     const res = await T.time('OSV', () => clients.osv!.queryBatch([...pkgs.values()].map((p) => ({ name: p.name, version: p.version }))));
     if (res) {
       osvOk = true;
-      for (const [k, ids] of res) idsByPkg.set(k, ids);
+      osvComplete = res.complete;
+      for (const [k, ids] of res.ids) idsByPkg.set(k, ids);
       const unique = [...new Set([...idsByPkg.values()].flat())];
       const osv = clients.osv;
       const details = await T.time('OSV', () => mapLimit(unique, 8, (id) => osv.getVuln(id), (d, t) => progress('advisories', d, t)));
+      const failedAdvisories = details.filter((v) => !v).length;
+      osvStats = {
+        chunks: res.chunks, failedChunks: res.failedChunks, failedPages: res.failedPages,
+        advisories: unique.length, failedAdvisories, skipped: false,
+      };
+      if (failedAdvisories > 0) osvComplete = false;
       for (const v of details) {
         if (!v || v.withdrawn) continue;
         byId.set(v.id, v);
@@ -63,6 +74,10 @@ export async function analyzeRisk(
           if (!list.some((x) => x.id === v.id)) list.push(v);
         }
       }
+    } else {
+      osvOk = res !== null;
+      osvComplete = false;
+      osvStats = { chunks: 0, failedChunks: 0, failedPages: 0, advisories: 0, failedAdvisories: 0, skipped: false };
     }
   }
 
@@ -104,5 +119,5 @@ export async function analyzeRisk(
     const scope = p.ids.some((id) => graph.nodes.get(id)!.scope === 'prod') ? 'prod' : 'dev';
     findings.push({ key, name: p.name, version: p.version, scope, nodeIds: p.ids, issues });
   }
-  return { findings, vulnDb, osvOk, totals };
+  return { findings, vulnDb, osvOk, osvComplete, osvStats, totals };
 }

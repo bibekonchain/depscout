@@ -95,7 +95,7 @@ async function findUpgrade(ctx: FixCtx, root: RootDep, current: string, hops: st
 async function cleanOnOsv(ctx: FixCtx, name: string, version: string): Promise<boolean> {
   if (!ctx.osv) return true;
   const res = await ctx.osv.queryBatch([{ name, version }]);
-  const ids = res?.get(`${name}@${version}`) ?? [];
+  const ids = res?.ids.get(`${name}@${version}`) ?? [];
   let affected = false;
   for (const id of ids) {
     const v = await ctx.osv.getVuln(id);

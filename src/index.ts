@@ -31,6 +31,7 @@ export interface AuditOptions {
   maxRoots: number;
   alternatives: boolean;
   allAbandoned: boolean;
+  strict?: boolean;
   cache?: boolean;
   timing?: Timing;
 }
@@ -84,6 +85,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
 
   let findings: AuditReport['resolutions'] = [];
   let rawFindings: Finding[] = [];
+  let dataComplete = true;
   let split = computeSplit([], { prod: 0, dev: 0 });
   let score = computeScore([], scan.unused, scan.phantom, []);
   let redundant: AuditReport['redundantOverrides'] = [];
@@ -94,7 +96,19 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   if (graph) {
     const risk = await analyzeRisk(graph, { osv, registry }, { maxAgeYears: o.maxAgeYears, timing: T });
     rawFindings = risk.findings;
-    if (!o.offline && !risk.osvOk) warnings.push('OSV.dev was unreachable: vulnerability results are incomplete.');
+    if (!o.offline && !risk.osvOk) {
+      warnings.push('OSV.dev was unreachable: vulnerability results are incomplete.');
+      dataComplete = false;
+    } else if (!o.offline && !risk.osvComplete) {
+      const s = risk.osvStats;
+      const failed = [
+        s.failedChunks ? `${s.failedChunks}/${s.chunks} batch chunk(s)` : '',
+        s.failedPages ? `${s.failedPages} pagination page(s)` : '',
+        s.failedAdvisories ? `${s.failedAdvisories}/${s.advisories} advisory detail(s)` : '',
+      ].filter(Boolean).join(', ');
+      warnings.push(`OSV results are incomplete${failed ? ` (failed: ${failed})` : ''}; affected packages may be missing.`);
+      dataComplete = false;
+    }
     redundant = findRedundantOverrides(graph, pkg, pm);
     split = computeSplit(risk.findings, risk.totals);
     score = computeScore(risk.findings, scan.unused, scan.phantom, redundant);
@@ -129,11 +143,14 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     if (!bucket.includes(rec.command)) bucket.push(rec.command);
   }
   if (Object.keys(snippet).length) needsReview.push(`# add the suggested "${overrideField(pm)}" block to package.json, then run: ${installCmd(pm)}`);
-  for (const w of http.failures.keys()) warnings.push(`Some requests to ${w} failed after retries; related results may be incomplete.`);
+  for (const w of http.failures.keys()) {
+    warnings.push(`Some requests to ${w} failed after retries; related results may be incomplete.`);
+    if (!o.offline) dataComplete = false;
+  }
   if (graph) warnings.push('Abandonment uses the registry "modified" timestamp (a lower bound on last publish) and deprecation uses the installed version; upgrade/override simulations resolve the latest versions allowed by each declared range.');
 
   return {
-    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned },
+    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete },
     score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, redundantOverrides: redundant,
     resolutions: findings, overridesSnippet: snippet, commands, needsReview,
   };

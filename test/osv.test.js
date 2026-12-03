@@ -54,3 +54,34 @@ test('severityOf: database label, MAL prefix, invalid vector', () => {
   assert.equal(severityOf({ id: 'MAL-2024-1' }), 'CRITICAL');
   assert.equal(severityOf({ id: 'X', severity: [{ type: 'CVSS_V3', score: 'not-a-vector' }] }), 'UNKNOWN');
 });
+
+test('OsvClient records partial batch failures instead of looking clean', async () => {
+  const { OsvClient } = await import('../dist/api/osv.js');
+  let call = 0;
+  const client = new OsvClient({ json: async () => (++call === 1 ? { results: [{ vulns: [] }] } : null) });
+  const pkgs = Array.from({ length: 501 }, (_, i) => ({ name: `p${i}`, version: '1.0.0' }));
+  const res = await client.queryBatch(pkgs);
+  assert.equal(res.complete, false);
+  assert.equal(res.chunks, 2);
+  assert.equal(res.failedChunks, 1);
+  assert.equal(res.ids.size, 500);
+});
+
+test('OsvClient records failed pagination pages', async () => {
+  const { OsvClient } = await import('../dist/api/osv.js');
+  const client = new OsvClient({
+    json: async (url) => (url.endsWith('/querybatch')
+      ? { results: [{ vulns: [{ id: 'A' }], next_page_token: 'next' }] }
+      : null),
+  });
+  const res = await client.queryBatch([{ name: 'foo', version: '1.0.0' }]);
+  assert.equal(res.complete, false);
+  assert.equal(res.failedPages, 1);
+  assert.deepEqual(res.ids.get('foo@1.0.0'), ['A']);
+});
+
+test('OsvClient returns null only when every batch chunk fails', async () => {
+  const { OsvClient } = await import('../dist/api/osv.js');
+  const client = new OsvClient({ json: async () => null });
+  assert.equal(await client.queryBatch([{ name: 'foo', version: '1.0.0' }]), null);
+});
