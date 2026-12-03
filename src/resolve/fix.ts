@@ -6,7 +6,7 @@ import type { OsvClient, OsvVuln } from '../api/osv.js';
 import { isAffected } from '../api/osv.js';
 import type { Registry } from '../api/registry.js';
 import type { DepsDev } from '../api/depsdev.js';
-import { formatPath, traceToRoots } from '../risk/trace.js';
+import { formatPath, traceToRoots, type TraceStep } from '../risk/trace.js';
 import { findAlternatives } from './alternatives.js';
 import { mapLimit } from '../util/http.js';
 import { progress } from '../util/log.js';
@@ -53,9 +53,12 @@ type Bad = ReturnType<typeof makeBad>;
 interface UpgradeOpt { version: string; dropped: boolean; leafVersion?: string; major: boolean; inRange: boolean }
 interface OverrideOpt { version: string; major: boolean; blockers: { parent: string; range: string; direct: boolean }[] }
 
-async function simulate(ctx: FixCtx, rootName: string, rootVer: string, hops: string[]) {
+async function simulate(ctx: FixCtx, rootName: string, rootVer: string, steps: TraceStep[]) {
   let name = rootName, ver = rootVer;
-  for (const next of hops) {
+  for (const step of steps) {
+    // Peer links are not ownership: never claim a sub-tree is dropped through one.
+    if (step.via === 'peer') return { status: 'peer' as const };
+    const next = step.depName;
     const pk = await ctx.registry!.get(name, true);
     const range = pk?.deps?.[ver]?.[next];
     if (!pk) return { status: 'unknown' as const };
@@ -68,7 +71,7 @@ async function simulate(ctx: FixCtx, rootName: string, rootVer: string, hops: st
   return { status: 'resolved' as const, leafVersion: ver };
 }
 
-export async function findUpgrade(ctx: FixCtx, root: RootDep, current: string, hops: string[], leafName: string, bad: Bad): Promise<UpgradeOpt | null> {
+export async function findUpgrade(ctx: FixCtx, root: RootDep, current: string, steps: TraceStep[], leafName: string, bad: Bad): Promise<UpgradeOpt | null> {
   if (!ctx.registry) return null;
   const rp = await ctx.registry.get(root.name, true);
   if (!rp) return null;
@@ -77,7 +80,7 @@ export async function findUpgrade(ctx: FixCtx, root: RootDep, current: string, h
   const test = async (v: string) => {
     if (await bad(root.name, v)) return null;
     if ((await checkOnOsv(ctx, root.name, v)) !== 'clean') return null;
-    const r = await simulate(ctx, root.name, v, hops);
+    const r = await simulate(ctx, root.name, v, steps);
     if (r.status === 'dropped') return { dropped: true as const, leafVersion: undefined };
     if (r.status !== 'resolved') return null;
     if (await bad(leafName, r.leafVersion)) return null;
@@ -166,7 +169,8 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
     for (const p of used) {
       const root = p.root;
       const rootNode = p.chain[0].node;
-      const hops = p.chain.slice(1).map((s) => s.depName);
+      const steps = p.chain.slice(1);
+      const hops = steps.map((s) => s.depName);
       const opts: Recommendation[] = [];
 
       if (ctx.unused.has(root.name)) {
@@ -200,7 +204,7 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
         }
       }
 
-      const up = await findUpgrade(ctx, root, rootNode.version, hops, f.name, bad);
+      const up = await findUpgrade(ctx, root, rootNode.version, steps, f.name, bad);
       if (up) {
         const direct = hops.length === 0;
         const how = up.dropped

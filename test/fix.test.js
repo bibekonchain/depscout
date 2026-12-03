@@ -47,7 +47,7 @@ test('findUpgrade tests intermediates when the latest version fails', async () =
   const ctx = ctxWith({ registry, osv: { queryBatch: async () => emptyBatch(), getVuln: async () => null } });
   const tried = [];
   const bad = async (_name, version) => { if (version.startsWith('1.')) tried.push(version); return version === '1.60.0'; };
-  const up = await findUpgrade(ctx, root, '1.0.0', ['leaf'], 'leaf', bad);
+  const up = await findUpgrade(ctx, root, '1.0.0', [{ node: { name: 'leaf', version: '1.0.0' }, depName: 'leaf', via: 'prod' }], 'leaf', bad);
   assert.equal(up.version, '1.1.0');
   assert.ok(tried.length <= 50, `tested ${tried.length} candidates`);
   assert.ok(!tried.includes('1.30.0'), 'middle candidates should be skipped by the cap');
@@ -62,5 +62,15 @@ test('findUpgrade refuses unverified OSV candidates', async () => {
   };
   const osv = { queryBatch: async () => emptyBatch(new Map(), false), getVuln: async () => null };
   const ctx = ctxWith({ registry, osv });
-  assert.equal(await findUpgrade(ctx, root, '1.0.0', ['leaf'], 'leaf', async () => false), null);
+  assert.equal(await findUpgrade(ctx, root, '1.0.0', [{ node: { name: 'leaf', version: '1.0.0' }, depName: 'leaf', via: 'prod' }], 'leaf', async () => false), null);
+});
+
+test('findUpgrade does not claim a dropped subtree through a peer edge', async () => {
+  const root = { name: 'root', range: '^1.0.0', kind: 'prod' };
+  const registry = {
+    get: async () => ({ stable: ['1.1.0'], deps: {}, deprecated: {} }),
+  };
+  const ctx = ctxWith({ registry, osv: { queryBatch: async () => emptyBatch(), getVuln: async () => null } });
+  const steps = [{ node: { name: 'leaf', version: '1.0.0' }, depName: 'leaf', via: 'peer' }];
+  assert.equal(await findUpgrade(ctx, root, '1.0.0', steps, 'leaf', async () => false), null);
 });

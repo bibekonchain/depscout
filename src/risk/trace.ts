@@ -1,6 +1,6 @@
 import type { Graph, GEdge, GNode, RootDep } from '../lock/graph.js';
 
-export interface TraceStep { node: GNode; depName: string }
+export interface TraceStep { node: GNode; depName: string; via: RootDep['kind'] }
 export interface TracePath { root: RootDep; chain: TraceStep[] } // chain[0] = direct dependency, last = flagged leaf
 
 /** Reverse BFS from the flagged nodes up to every direct dependency of the root project (shortest path per root). */
@@ -14,10 +14,10 @@ export function traceToRoots(graph: Graph, leafIds: string[]): TracePath[] {
     const cur = queue[qi];
     const root = graph.roots.get(cur);
     if (root && !found.has(root.id)) {
-      const chain: TraceStep[] = [{ node: graph.nodes.get(cur)!, depName: root.name }];
+      const chain: TraceStep[] = [{ node: graph.nodes.get(cur)!, depName: root.name, via: root.kind }];
       let at = cur, e = next.get(at);
       while (e) {
-        chain.push({ node: graph.nodes.get(e.to)!, depName: e.name });
+        chain.push({ node: graph.nodes.get(e.to)!, depName: e.name, via: e.kind });
         at = e.to;
         e = next.get(at);
       }

@@ -33,3 +33,17 @@ test('a flagged direct dependency traces to itself', () => {
   assert.equal(paths[0].root.name, 'a');
   assert.equal(paths[0].chain.length, 1);
 });
+
+test('trace steps preserve peer edge kind', () => {
+  const peerLock = {
+    lockfileVersion: 3,
+    packages: {
+      '': { name: 'root', dependencies: { a: '^1.0.0' } },
+      'node_modules/a': { name: 'a', version: '1.0.0', peerDependencies: { c: '^1.0.0' } },
+      'node_modules/c': { name: 'c', version: '1.0.0' },
+    },
+  };
+  const g = buildGraph(peerLock, { name: 'root', dependencies: { a: '^1.0.0' } });
+  const [p] = traceToRoots(g, ['node_modules/c']);
+  assert.equal(p.chain[1].via, 'peer');
+});

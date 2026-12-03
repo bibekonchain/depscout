@@ -112,7 +112,7 @@ export function buildYarnGraph(text: string, pkg: any): Graph {
     for (const [dn, range] of Object.entries(deps ?? {})) {
       const to = resolveDesc(dn, range);
       if (!to) continue;
-      edges.push({ from: '', to, name: dn, range });
+      edges.push({ from: '', to, name: dn, range, kind });
       rootEdges.push({ to, name: dn, range, kind });
     }
   }
@@ -120,10 +120,15 @@ export function buildYarnGraph(text: string, pkg: any): Graph {
   for (const b of blocks) {
     const from = idOf.get(b);
     if (!from) continue;
-    for (const [dn, range] of Object.entries({ ...b.deps, ...b.optional, ...b.peer })) {
-      const to = resolveDesc(dn, range);
-      if (!to) continue;
-      edges.push({ from, to, name: dn, range });
+    const groups: [Record<string, string>, RootDep['kind']][] = [
+      [b.deps, 'prod'], [b.optional, 'optional'], [b.peer, 'peer'],
+    ];
+    for (const [deps, kind] of groups) {
+      for (const [dn, range] of Object.entries(deps)) {
+        const to = resolveDesc(dn, range);
+        if (!to) continue;
+        edges.push({ from, to, name: dn, range, kind });
+      }
     }
   }
 

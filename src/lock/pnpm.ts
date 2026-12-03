@@ -89,19 +89,25 @@ export function buildPnpmGraph(text: string, pkg: any): Graph {
       const ref = typeof ent === 'string' ? ent : ent?.version ?? '';
       const to = resolveRef(dn, ref);
       if (!to) continue;
-      edges.push({ from: '', to, name: dn, range });
+      edges.push({ from: '', to, name: dn, range, kind });
       rootEdges.push({ to, name: dn, range, kind });
     }
   }
 
   for (const key of keys) {
-    const groups = [snaps[key]?.dependencies, snaps[key]?.optionalDependencies, pkgs[key]?.peerDependencies];
-    for (const g of groups) {
+    const groups: [Record<string, any> | undefined, RootDep['kind']][] = [
+      [snaps[key]?.dependencies, 'prod'],
+      [snaps[key]?.optionalDependencies, 'optional'],
+      [snaps[key]?.peerDependencies ?? pkgs[key]?.peerDependencies, 'peer'],
+      [pkgs[key]?.dependencies, 'prod'],
+      [pkgs[key]?.optionalDependencies, 'optional'],
+    ];
+    for (const [g, kind] of groups) {
       for (const [dn, refRaw] of Object.entries(g ?? {})) {
         const ref = typeof refRaw === 'string' ? refRaw : '';
         const to = resolveRef(dn, ref);
         if (!to) continue;
-        edges.push({ from: key, to, name: dn, range: ref });
+        edges.push({ from: key, to, name: dn, range: ref, kind });
       }
     }
   }

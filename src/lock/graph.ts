@@ -9,7 +9,7 @@ export interface GNode {
   bin: Record<string, string>;
   workspace: boolean;
 }
-export interface GEdge { from: string; to: string; name: string; range: string }
+export interface GEdge { from: string; to: string; name: string; range: string; kind: RootDep['kind'] }
 export interface RootDep { id: string; name: string; range: string; kind: 'prod' | 'dev' | 'optional' | 'peer' }
 export interface RootEdge { to: string; name: string; range: string; kind: RootDep['kind'] }
 export interface Graph {
@@ -102,7 +102,7 @@ export function buildGraph(lock: any, pkg: any): Graph {
       for (const [dn, range] of Object.entries(deps ?? {})) {
         const to = resolveDep(id, dn);
         if (!to || !nodes.has(to)) continue;
-        edges.push({ from: id, to, name: dn, range });
+        edges.push({ from: id, to, name: dn, range, kind });
         if (id === '') rootEdges.push({ to, name: dn, range, kind });
       }
     }
