@@ -1,4 +1,5 @@
 import semver from 'semver';
+import { parse as parseYaml } from 'yaml';
 import { finalizeGraph, type GEdge, type GNode, type Graph, type RootDep, type RootEdge } from './graph.js';
 
 interface Desc { name: string; range: string }
@@ -68,10 +69,37 @@ function parseBlocks(text: string): Block[] {
   return blocks;
 }
 
+
+/** Parses the Yarn Berry YAML lockfile into the same block records as v1. */
+function parseBerryBlocks(text: string): Block[] {
+  let doc: Record<string, any>;
+  try { doc = parseYaml(text) as Record<string, any>; } catch {
+    throw new Error('yarn.lock could not be parsed (expected Yarn v1 or Berry __metadata). Run `yarn install` to regenerate it.');
+  }
+  const blocks: Block[] = [];
+  for (const [header, val] of Object.entries(doc ?? {})) {
+    if (header === '__metadata' || !val || typeof val !== 'object') continue;
+    const descs = parseDescriptors(header);
+    if (!descs.length) continue;
+    const deps = (obj: any): Record<string, string> => Object.fromEntries(
+      Object.entries(obj ?? {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
+    blocks.push({
+      descs, name: descs[0].name, version: String((val as any).version ?? ''),
+      deps: deps((val as any).dependencies), optional: deps((val as any).optionalDependencies), peer: deps((val as any).peerDependencies),
+    });
+  }
+  return blocks;
+}
+
 /** Parses yarn.lock (v1) into the shared dependency Graph. */
 export function buildYarnGraph(text: string, pkg: any): Graph {
-  const blocks = parseBlocks(text);
-  if (!blocks.length) throw new Error('yarn.lock could not be parsed (expected the Yarn v1 format). Run `yarn install` to regenerate it.');
+  const berry = /^__metadata:\s*$/m.test(text);
+  const blocks = berry ? parseBerryBlocks(text) : parseBlocks(text);
+  if (!blocks.length) {
+    throw new Error(berry
+      ? 'yarn.lock could not be parsed (Yarn Berry __metadata found, but no package blocks). Run `yarn install` to regenerate it.'
+      : 'yarn.lock could not be parsed (expected Yarn v1 or Berry __metadata). Run `yarn install` to regenerate it.');
+  }
 
   const nodes = new Map<string, GNode>();
   const peers = new Set<string>();

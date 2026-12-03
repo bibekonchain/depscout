@@ -6,6 +6,19 @@ const stripSuffix = (ref: string) => ref.replace(/\(.*$/, '').replace(/_.*$/, ''
 
 function splitKey(key: string): { name: string; version: string } | null {
   const base = stripSuffix(key);
+  if (base.startsWith('/')) {
+    const parts = base.slice(1).split('/');
+    if (parts[0]?.startsWith('@')) {
+      if (parts.length < 3) return null;
+      const name = `${parts[0]}/${parts[1]}`;
+      const version = parts.at(-1)!;
+      return name && version ? { name, version } : null;
+    }
+    if (parts.length < 2) return null;
+    const name = parts[0];
+    const version = parts.at(-1)!;
+    return name && version ? { name, version } : null;
+  }
   const at = base.lastIndexOf('@');
   if (at <= 0) return null;
   const name = base.slice(0, at);
@@ -22,11 +35,15 @@ function aliasRef(ref: string): { name: string; ref: string } | null {
   return { name: spec.slice(0, at), ref: spec.slice(at + 1) };
 }
 
-/** Parses pnpm-lock.yaml (v9, and best-effort v6) into the shared dependency Graph. */
+/** Parses pnpm-lock.yaml (v6.0 and v9.0) into the shared dependency Graph. */
 export function buildPnpmGraph(text: string, pkg: any): Graph {
   const lock = parseYaml(text) as any;
   if (!lock || (lock.lockfileVersion === undefined && !lock.packages && !lock.snapshots)) {
-    throw new Error('pnpm-lock.yaml could not be parsed (expected lockfileVersion 9). Run `pnpm install` to regenerate it.');
+    throw new Error('pnpm-lock.yaml could not be parsed (expected lockfileVersion 6.0 or 9.0). Run `pnpm install` to regenerate it.');
+  }
+  const major = String(lock.lockfileVersion ?? '').split('.')[0];
+  if (!['6', '9'].includes(major)) {
+    throw new Error(`pnpm-lock.yaml uses unsupported lockfileVersion ${lock.lockfileVersion}; expected 6.0 or 9.0. Run \`pnpm install\` to regenerate it.`);
   }
   const pkgs: Record<string, any> = lock.packages ?? {};
   const snaps: Record<string, any> = lock.snapshots ?? {};

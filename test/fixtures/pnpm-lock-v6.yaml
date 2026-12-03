@@ -1,0 +1,27 @@
+lockfileVersion: '6.0'
+
+importers:
+  .:
+    dependencies:
+      a:
+        specifier: ^1.0.0
+        version: 1.0.0
+    devDependencies:
+      d:
+        specifier: ^1.0.0
+        version: 1.0.0
+
+packages:
+  /a/1.0.0:
+    resolution: {integrity: sha512-a}
+    dependencies:
+      '@scope/c': 1.0.0
+    dev: false
+
+  /@scope/c/1.0.0:
+    resolution: {integrity: sha512-c}
+    dev: false
+
+  /d/1.0.0:
+    resolution: {integrity: sha512-d}
+    dev: true
