@@ -38,9 +38,11 @@ export function buildPnpmGraph(text: string, pkg: any): Graph {
     const parsed = splitKey(key);
     if (!parsed) continue;
     const meta = pkgs[key];
+    const snap = snaps[key];
     nodes.set(key, {
       id: key, name: parsed.name, version: parsed.version, scope: 'dev',
       deprecated: meta?.deprecated, bin: {}, workspace: false,
+      hasInstallScript: meta?.hasInstallScript === true || snap?.hasInstallScript === true || meta?.requiresBuild === true,
     });
     for (const n of Object.keys(meta?.peerDependencies ?? {})) peers.add(n);
   }

@@ -21,7 +21,7 @@ export function computeSplit(findings: Finding[], totals: { prod: number; dev: n
 }
 
 /** 100 * exp(-penalty/45): 1 prod critical ≈ 72, 1 critical + 3 high ≈ 42. Dev-only risk counts 35%; abandoned packages are capped at −8. */
-export function computeScore(findings: Finding[], unused: UnusedDep[], phantom: PhantomDep[], redundant: RedundantOverride[]) {
+export function computeScore(findings: Finding[], unused: UnusedDep[], phantom: PhantomDep[], redundant: RedundantOverride[], direct: Set<string> = new Set()) {
   let vuln = 0, dep = 0, aband = 0;
   for (const f of findings) {
     const m = f.scope === 'prod' ? 1 : 0.35;
@@ -29,7 +29,10 @@ export function computeScore(findings: Finding[], unused: UnusedDep[], phantom: 
     // worst advisory counts fully, the rest at 30% (diminishing returns for one package)
     worst.forEach((i, idx) => { vuln += VULN_W[i.severity] * m * (idx === 0 ? 1 : 0.3); });
     if (f.issues.some((i) => i.kind === 'deprecated')) dep += 2 * m;
-    if (f.issues.some((i) => i.kind === 'abandoned')) aband += 0.25 * m;
+    const abandonedOnly = f.issues.length > 0 && f.issues.every((i) => i.kind === 'abandoned');
+    if (!abandonedOnly || direct.has(f.name)) {
+      if (f.issues.some((i) => i.kind === 'abandoned') && !f.note) aband += 0.25 * m;
+    }
   }
   const breakdown = [
     { label: 'Vulnerabilities', penalty: vuln },

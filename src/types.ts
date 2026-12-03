@@ -20,6 +20,8 @@ export interface Finding {
   scope: Scope;
   nodeIds: string[];
   issues: Issue[];
+  /** Human-readable context, e.g. why a direct "abandoned" package is done rather than dead. */
+  note?: string;
 }
 
 export type FixType = 'remove' | 'refresh' | 'upgrade' | 'override' | 'alternative' | 'manual';
@@ -64,7 +66,10 @@ export interface Resolution {
   rootKind: string;
   extraRoots: number;
   recommendation: Recommendation;
+  note?: string;
 }
+
+export interface InstallScript { name: string; version: string; scope: Scope }
 
 export interface UnusedDep { name: string; section: string; range: string }
 export interface PhantomDep {
@@ -95,6 +100,7 @@ export interface AuditReport {
   findings: Finding[];
   unused: UnusedDep[];
   phantom: PhantomDep[];
+  installScripts: InstallScript[];
   redundantOverrides: RedundantOverride[];
   resolutions: Resolution[];
   overridesSnippet: Record<string, string>;

@@ -10,7 +10,7 @@ export function renderHtml(r: AuditReport): string {
     const sev = Math.max(0, ...x.issues.map((i) => (i.kind === 'vuln' ? RANK[i.severity] ?? 1 : 0)));
     return `<tr class="res-row" data-sev="${sev}" data-scope="${esc(x.scope)}" data-name="${esc(`${x.name}@${x.version}`.toLowerCase())}" data-path="${esc(x.path.join(' ').toLowerCase())}">
 <td><code>${esc(x.name)}@${esc(x.version)}</code></td><td>${x.scope}</td>
-<td>${x.issues.map((i) => `<div class="sev ${i.severity}"><b>${esc(i.id)}</b> ${i.kind === 'vuln' ? `(${i.severity})` : ''} ${esc(i.summary)}${i.fixedVersions.length ? ` <i>fixed in ${esc(i.fixedVersions.join(', '))}</i>` : ''}</div>`).join('')}</td>
+<td>${x.issues.map((i) => `<div class="sev ${i.severity}"><b>${esc(i.id)}</b> ${i.kind === 'vuln' ? `(${i.severity})` : ''} ${esc(i.summary)}${i.fixedVersions.length ? ` <i>fixed in ${esc(i.fixedVersions.join(', '))}</i>` : ''}</div>`).join('')}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}</td>
 <td><code>${esc(x.path.join(' → '))}</code>${x.extraRoots ? ` <i>+${x.extraRoots} more roots</i>` : ''}</td>
 <td><b>${esc(x.recommendation.title)}</b><br><code>${esc(x.recommendation.command)}</code></td>
 <td>${esc(x.recommendation.explanation)}</td></tr>`;
@@ -45,6 +45,7 @@ code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:12px}.sc
 <h2>Prod vs dev risk</h2><table><tr><th>Scope</th><th>Packages</th><th>Flagged</th><th>Critical</th><th>High</th><th>Med/Low</th><th>Deprecated</th><th>Abandoned</th></tr>${stat('prod', r.split.prod)}${stat('dev', r.split.dev)}</table>
 <h2>Unused (${r.unused.length})</h2>${r.unused.length ? `<p><code>${esc(removeCmd(r.meta.packageManager, r.unused.map((u) => u.name)))}</code></p><ul>${r.unused.map((u) => `<li><code>${esc(u.name)}</code> <span class="muted">${esc(u.section)}</span></li>`).join('')}</ul>` : '<p>None ✅</p>'}
 <h2>Phantom (${r.phantom.length})</h2>${r.phantom.length ? `<ul>${r.phantom.map((p) => `<li><code>${esc(p.name)}</code> — ${esc(p.files.join(', '))} — <code>${esc(p.command)}</code> <span class="muted">(${p.confidence} confidence)</span></li>`).join('')}</ul>` : '<p>None ✅</p>'}
+<h2>Install scripts (${r.installScripts.length})</h2>${r.installScripts.length ? `<ul>${r.installScripts.map((s) => `<li><code>${esc(s.name)}@${esc(s.version)}</code> <span class="muted">${s.scope}</span></li>`).join('')}</ul>` : '<p>None found in the lockfile. ✅</p>'}
 <h2>Redundant overrides (${r.redundantOverrides.length})</h2>${r.redundantOverrides.length ? `<ul>${r.redundantOverrides.map((o) => `<li><code>${esc(o.key)}: ${esc(o.spec)}</code> — ${o.status}: ${esc(o.reason)}</li>`).join('')}</ul>` : '<p>None ✅</p>'}
 <h2>Vulnerability &amp; deprecation resolution</h2>
 ${toolbar}

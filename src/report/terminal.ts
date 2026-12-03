@@ -10,9 +10,10 @@ export function printSummary(r: AuditReport, files: string[]): void {
   for (const [label, s] of [['prod', r.split.prod], ['dev ', r.split.dev]] as const) {
     out.push(`  ${pc.bold(label)}  ${s.packages} pkgs · ${s.flagged} flagged · ${pc.red(`${s.vulns.CRITICAL} crit`)} ${pc.red(`${s.vulns.HIGH} high`)} ${pc.yellow(`${s.vulns.MEDIUM} med`)} ${s.vulns.LOW} low · ${s.deprecated} deprecated · ${s.abandoned} abandoned`);
   }
-  out.push('', `  unused: ${r.unused.length}   phantom: ${r.phantom.length}   redundant overrides: ${r.redundantOverrides.length}`);
+  out.push('', `  unused: ${r.unused.length}   phantom: ${r.phantom.length}   install scripts: ${r.installScripts.length}   redundant overrides: ${r.redundantOverrides.length}`);
   if (r.unused.length) out.push(pc.dim(`  → ${removeCmd(r.meta.packageManager, r.unused.map((u) => u.name))}`));
   for (const p of r.phantom.slice(0, 5)) out.push(pc.dim(`  → ${p.command}`));
+  for (const s of r.installScripts.slice(0, 5)) out.push(pc.dim(`  → install script: ${s.name}@${s.version} [${s.scope}]`));
   if (r.resolutions.length) {
     out.push('', pc.bold('Top issues'));
     for (const x of r.resolutions.slice(0, 8)) {

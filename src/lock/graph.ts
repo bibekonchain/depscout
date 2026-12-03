@@ -8,6 +8,7 @@ export interface GNode {
   deprecated?: string;
   bin: Record<string, string>;
   workspace: boolean;
+  hasInstallScript?: boolean;
 }
 export interface GEdge { from: string; to: string; name: string; range: string; kind: RootDep['kind'] }
 export interface RootDep { id: string; name: string; range: string; kind: 'prod' | 'dev' | 'optional' | 'peer' }
@@ -68,9 +69,11 @@ export function buildGraph(lock: any, pkg: any): Graph {
     for (const n of Object.keys(e.peerDependencies ?? {})) peers.add(n);
     if (e.link && e.resolved) { links.set(p, e.resolved); continue; }
     const name = p === '' ? pkg.name ?? e.name ?? 'root' : e.name ?? nameFromPath(p);
+    const scripts = e.scripts && typeof e.scripts === 'object' ? Object.keys(e.scripts) : [];
     nodes.set(p, {
       id: p, name, version: e.version ?? '', scope: 'dev', deprecated: e.deprecated,
       bin: normBin(e.bin, name), workspace: p !== '' && !p.includes('node_modules/'),
+      hasInstallScript: e.hasInstallScript === true || scripts.some((s) => /^(?:pre|post)?install$/.test(s)),
     });
   }
 

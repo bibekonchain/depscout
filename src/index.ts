@@ -111,12 +111,13 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     }
     redundant = findRedundantOverrides(graph, pkg, pm);
     split = computeSplit(risk.findings, risk.totals);
-    score = computeScore(risk.findings, scan.unused, scan.phantom, redundant);
+    const direct = new Set([...graph.roots.values()].map((r) => r.name));
+    score = computeScore(risk.findings, scan.unused, scan.phantom, redundant, direct);
     // Transitive packages that are merely "old" are counted in the stats but only expanded with --all-abandoned.
     const actionable = risk.findings.filter((f) =>
       o.allAbandoned || f.issues.some((i) => i.kind !== 'abandoned') || f.nodeIds.some((id) => graph!.roots.has(id)));
     const hidden = risk.findings.length - actionable.length;
-    if (hidden > 0) warnings.push(`${hidden} transitive package(s) flagged only as "no release in ${o.maxAgeYears}+ years" are counted in the stats but not listed; use --all-abandoned to include them.`);
+    if (hidden > 0) warnings.push(`${hidden} transitive package(s) flagged only as "no release in ${o.maxAgeYears}+ years" are in the stats only: not scored or listed as actionable risk; use --all-abandoned to include them.`);
     if (actionable.length) {
       info(`Resolving fixes for ${actionable.length} flagged packages…`);
       findings = await T.time('resolve', () => resolveFindings(actionable, {
@@ -149,9 +150,16 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   }
   if (graph) warnings.push('Abandonment uses the registry "modified" timestamp (a lower bound on last publish) and deprecation uses the installed version; upgrade/override simulations resolve the latest versions allowed by each declared range.');
 
+  const installScripts = graph
+    ? [...graph.nodes.values()]
+      .filter((n) => n.hasInstallScript)
+      .map((n) => ({ name: n.name, version: n.version, scope: n.scope }))
+      .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
+    : [];
+
   return {
     meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete },
-    score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, redundantOverrides: redundant,
+    score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, installScripts, redundantOverrides: redundant,
     resolutions: findings, overridesSnippet: snippet, commands, needsReview,
   };
 }

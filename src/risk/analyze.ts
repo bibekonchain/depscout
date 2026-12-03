@@ -117,7 +117,11 @@ export async function analyzeRisk(
     }
     if (!issues.length) continue;
     const scope = p.ids.some((id) => graph.nodes.get(id)!.scope === 'prod') ? 'prod' : 'dev';
-    findings.push({ key, name: p.name, version: p.version, scope, nodeIds: p.ids, issues });
+    const direct = p.ids.some((id) => graph.roots.has(id));
+    const note = direct && issues.some((i) => i.kind === 'abandoned') && !issues.some((i) => i.kind === 'vuln')
+      ? 'Done vs dead: stable/finished — no open advisories for the installed version, so age alone is not penalized.'
+      : undefined;
+    findings.push({ key, name: p.name, version: p.version, scope, nodeIds: p.ids, issues, note });
   }
   return { findings, vulnDb, osvOk, osvComplete, osvStats, totals };
 }

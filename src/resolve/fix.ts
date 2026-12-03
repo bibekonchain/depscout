@@ -250,6 +250,7 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
       rows.push({
         name: f.name, version: f.version, scope: f.scope, issues: f.issues,
         path: formatPath(p.chain), rootDep: root.name, rootKind: root.kind, extraRoots: extra, recommendation: best,
+        note: f.note,
       });
     }
   }, (d, t) => progress('resolving fixes', d, t));

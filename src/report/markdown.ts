@@ -35,6 +35,14 @@ export function renderMarkdown(r: AuditReport): string {
     L.push('');
   }
 
+  L.push('## Install scripts', '');
+  if (!r.installScripts.length) L.push('None found in the lockfile. ✅', '');
+  else {
+    L.push('| Package | Scope |', '|---|---|');
+    for (const s of r.installScripts) L.push(`| \`${s.name}@${s.version}\` | ${s.scope} |`);
+  }
+  L.push('');
+
   L.push('## Redundant `overrides`', '');
   if (!r.redundantOverrides.length) L.push('None found. ✅', '');
   else {
@@ -50,7 +58,7 @@ export function renderMarkdown(r: AuditReport): string {
     for (const x of r.resolutions) {
       const rec = x.recommendation;
       const fix = `**${rec.title}**<br>\`${cell(rec.command)}\`${rec.others.length ? `<br>_also considered: ${cell(rec.others.join('; '))}_` : ''}`;
-      L.push(`| \`${x.name}@${x.version}\` | ${x.scope} | ${cell(x.issues.map(issueLabel).join('\n'))} | \`${x.path.join(' → ')}\`${x.extraRoots ? ` _(+${x.extraRoots} more roots)_` : ''} | ${fix} | ${cell(rec.explanation)} |`);
+      L.push(`| \`${x.name}@${x.version}\` | ${x.scope} | ${cell(x.issues.map(issueLabel).join('\n'))}${x.note ? `<br>_${cell(x.note)}_` : ''} | \`${x.path.join(' → ')}\`${x.extraRoots ? ` _(+${x.extraRoots} more roots)_` : ''} | ${fix} | ${cell(rec.explanation)} |`);
     }
     L.push('');
     const withAlts = r.resolutions.filter((x) => x.recommendation.alternatives?.length);
