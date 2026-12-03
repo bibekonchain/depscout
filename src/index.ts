@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import type { AuditReport, Severity } from './types.js';
+import type { AuditReport, Finding, HygieneKind, Severity } from './types.js';
 import { SEV_ORDER } from './types.js';
 import { Http } from './util/http.js';
 import { info, warn } from './util/log.js';
@@ -47,6 +47,9 @@ async function readJson(file: string): Promise<any | null> {
 }
 
 export async function runAudit(o: AuditOptions): Promise<AuditReport> {
+  if (!Number.isInteger(o.maxRoots) || o.maxRoots < 1) {
+    throw new Error(`--max-roots must be an integer >= 1 (received ${o.maxRoots}).`);
+  }
   const T = o.timing ?? new Timing(false);
   const pkg = await readJson(path.join(o.cwd, 'package.json'));
   if (!pkg) throw new Error(`No readable package.json in ${o.cwd}`);
@@ -80,6 +83,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   const scan = await T.time('scan', () => scanProject(o.cwd, pkg, graph, { ignore: o.ignore, exclude: o.exclude, pm, cache: scanCache }));
 
   let findings: AuditReport['resolutions'] = [];
+  let rawFindings: Finding[] = [];
   let split = computeSplit([], { prod: 0, dev: 0 });
   let score = computeScore([], scan.unused, scan.phantom, []);
   let redundant: AuditReport['redundantOverrides'] = [];
@@ -89,6 +93,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
 
   if (graph) {
     const risk = await analyzeRisk(graph, { osv, registry }, { maxAgeYears: o.maxAgeYears, timing: T });
+    rawFindings = risk.findings;
     if (!o.offline && !risk.osvOk) warnings.push('OSV.dev was unreachable: vulnerability results are incomplete.');
     redundant = findRedundantOverrides(graph, pkg, pm);
     split = computeSplit(risk.findings, risk.totals);
@@ -129,14 +134,29 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
 
   return {
     meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned },
-    score, split, unused: scan.unused, phantom: scan.phantom, redundantOverrides: redundant,
+    score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, redundantOverrides: redundant,
     resolutions: findings, overridesSnippet: snippet, commands, needsReview,
   };
 }
 
-export function exceeds(report: AuditReport, level: Severity | 'none'): boolean {
+export function exceedsVuln(report: AuditReport, level: Severity | 'none'): boolean {
   if (level === 'none') return false;
-  return report.resolutions.some((r) => r.issues.some((i) => i.kind === 'vuln' && SEV_ORDER[i.severity] >= SEV_ORDER[level]));
+  return report.findings.some((f) => f.issues.some((i) => i.kind === 'vuln' && SEV_ORDER[i.severity] >= SEV_ORDER[level]));
+}
+
+export function exceedsHygiene(report: AuditReport, kind: HygieneKind): boolean {
+  if (kind === 'none') return false;
+  const issueKinds: Record<Exclude<HygieneKind, 'none' | 'overrides'>, HygieneKind> = {
+    deprecated: 'deprecated', abandoned: 'abandoned', unused: 'unused', phantom: 'phantom',
+  };
+  if (kind === 'overrides') return report.redundantOverrides.length > 0;
+  const wanted = issueKinds[kind];
+  return report.findings.some((f) => f.issues.some((i) => i.kind === wanted));
+}
+
+/** Backwards-compatible alias: CI severity check now reads raw findings, not resolution rows. */
+export function exceeds(report: AuditReport, level: Severity | 'none'): boolean {
+  return exceedsVuln(report, level);
 }
 
 export { warn };

@@ -1,5 +1,6 @@
 export type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
 export type Scope = 'prod' | 'dev';
+export type HygieneKind = 'deprecated' | 'abandoned' | 'unused' | 'phantom' | 'overrides' | 'none';
 export const SEV_ORDER: Record<Severity, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1, UNKNOWN: 0 };
 
 export interface Issue {
@@ -87,6 +88,8 @@ export interface AuditReport {
   meta: { project: string; generatedAt: string; tool: string; offline: boolean; packageManager: 'npm' | 'pnpm' | 'yarn'; warnings: string[]; filesScanned: number };
   score: { value: number; grade: string; breakdown: { label: string; penalty: number }[] };
   split: { prod: ScopeStats; dev: ScopeStats };
+  /** Raw risk findings, before fix resolution/hiding. Used for CI predicates. */
+  findings: Finding[];
   unused: UnusedDep[];
   phantom: PhantomDep[];
   redundantOverrides: RedundantOverride[];
