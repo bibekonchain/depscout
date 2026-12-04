@@ -216,7 +216,8 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
       if (ctx.unused.has(root.name)) {
         const peerDepOf = [...ctx.graph.nodes.values()].filter((n) => n.peerDependencies?.[root.name]).map((n) => n.name);
         const isTypes = root.name.startsWith('@types/');
-        const implicitFramework = ['next', 'react-scripts', 'nuxt', '@remix-run/dev', 'astro', 'sveltekit', '@sveltejs/kit'].some((f) => ctx.graph.byName.has(f) || ctx.unused.has(f) === false);
+        const frameworkPkgs = ['next', 'react-scripts', 'nuxt', '@remix-run/dev', 'astro', 'sveltekit', '@sveltejs/kit'];
+        const implicitFramework = frameworkPkgs.some((f) => ctx.graph.byName.has(f));
         const needsReview = peerDepOf.length > 0 || isTypes || implicitFramework;
         opts.push({
           type: 'remove', rank: needsReview ? 4 : 0, others: [], target: root.name, safe: !needsReview,
