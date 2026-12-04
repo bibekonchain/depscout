@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3-dev] - Unreleased
+
+### Added
+
+- Workspace/monorepo support: detects `workspaces` and `pnpm-workspace.yaml`, resolves unused/phantom per nearest package.json, reports workspace attribution, and uses pnpm `importers` for per-workspace prod/dev deps.
+- `meta.lockfileStatus` (`ok|unreadable|empty`) and incomplete-lockfile reporting.
+
+### Changed
+
+- Major root-dependency upgrade recommendations are moved to `investigate` when installed peer dependents declare incompatible peer ranges; explanation names the blocking package and range.
+- Unreadable or empty-while-declared lockfiles no longer render a green all-clear; score is `n/a (incomplete)`, hygiene scoring penalties are skipped, and `--strict` exits 2.
+
+### Fixed
+
+- pnpm lockfile parser accepts multi-document YAML and selects the lockfile document.
+- `/// <reference types="x" />` is satisfied by `x`, `@types/x`, or Node built-in types and no longer reported as phantom `@types/x`.
+- CSS imports in a workspace count toward that workspace package.json.
+
+### Tests
+
+- Added fixtures/tests for pnpm multi-document lockfiles, lockfile incompleteness, monorepo workspace resolution, and peer-compatibility upgrade gating.
+
 ## [0.1.2] - Unreleased
 
 ### Added
