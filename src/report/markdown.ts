@@ -63,7 +63,8 @@ export function renderMarkdown(r: AuditReport): string {
   L.push('## Vulnerability & Deprecation Resolution Table', '');
   if (!r.resolutions.length) {
     const cautious = r.meta.supportLevel !== 'stable' || r.meta.lockfileStatus !== 'ok' || !r.meta.dataComplete;
-    L.push(r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : cautious ? 'No issues found in the analyzed packages (coverage may be incomplete).' : 'No vulnerable, deprecated or abandoned packages found. ✅', '');
+    const cov = r.meta.lockfilePackages ? `analyzed ${r.meta.analyzedPackages}/${r.meta.lockfilePackages} lockfile packages` : `analyzed ${r.meta.analyzedPackages} packages`;
+    L.push(r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : cautious ? `No issues found in the analyzed packages (${cov}).` : 'No vulnerable, deprecated or abandoned packages found. ✅', '');
   }
   else {
     const hasWs = r.resolutions.some((x) => x.workspace);

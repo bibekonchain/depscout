@@ -228,7 +228,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   const analyzedPkgs = graph ? [...graph.nodes.values()].filter((n) => n.id !== '' && !n.workspace).length : 0;
   const lockfilePkgs = (graph as any)?.pnpmLockMeta ? Math.max((graph as any).pnpmLockMeta.chosenPackages ?? 0, (graph as any).pnpmLockMeta.chosenSnapshots ?? 0) : analyzedPkgs;
   return {
-    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete, lockfileStatus, lockfileDocuments, supportLevel },
+    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete, lockfileStatus, lockfileDocuments, supportLevel, analyzedPackages: analyzedPkgs, lockfilePackages: lockfilePkgs || undefined },
     score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, installScripts, redundantOverrides: redundant,
     resolutions: findings, overridesSnippet: snippet, triage, commands, needsReview,
   };

@@ -25,7 +25,8 @@ export function printSummary(r: AuditReport, files: string[]): void {
   const noIssues = !r.resolutions.length && !r.unused.length && !r.phantom.length && !r.redundantOverrides.length;
   if (noIssues) {
     const cautious = r.meta.supportLevel !== 'stable' || r.meta.lockfileStatus !== 'ok' || !r.meta.dataComplete;
-    out.push('', cautious ? pc.yellow('No issues found in the analyzed packages (coverage may be incomplete).' ) : pc.green('No issues found.'));
+    const cov = r.meta.lockfilePackages ? ` (analyzed ${r.meta.analyzedPackages}/${r.meta.lockfilePackages} lockfile packages)` : ` (analyzed ${r.meta.analyzedPackages} packages)`;
+    out.push('', cautious ? pc.yellow(`No issues found in the analyzed packages${cov}.`) : pc.green('No issues found.'));
   }
   if (r.resolutions.length) {
     out.push('', pc.bold('Top issues'));
