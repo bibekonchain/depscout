@@ -20,6 +20,7 @@ export interface Finding {
   name: string;
   version: string;
   scope: Scope;
+  workspace?: string;
   nodeIds: string[];
   issues: Issue[];
   confidence: Confidence;
@@ -64,6 +65,7 @@ export interface Resolution {
   name: string;
   version: string;
   scope: Scope;
+  workspace?: string;
   issues: Issue[];
   path: string[];
   rootDep: string;
@@ -79,7 +81,7 @@ export interface Resolution {
 
 export interface InstallScript { name: string; version: string; scope: Scope }
 
-export interface UnusedDep { name: string; section: string; range: string }
+export interface UnusedDep { name: string; section: string; range: string; workspace?: string }
 export interface PhantomDep {
   name: string;
   files: string[];
@@ -89,6 +91,7 @@ export interface PhantomDep {
   installedVersion?: string;
   confidence: 'high' | 'low';
   command: string;
+  workspace?: string;
 }
 export interface RedundantOverride { key: string; spec: string; status: 'redundant' | 'ineffective'; reason: string }
 
@@ -100,9 +103,11 @@ export interface ScopeStats {
   abandoned: number;
 }
 
+export type LockfileStatus = 'ok' | 'unreadable' | 'empty';
+
 export interface AuditReport {
-  meta: { project: string; generatedAt: string; tool: string; offline: boolean; packageManager: 'npm' | 'pnpm' | 'yarn'; warnings: string[]; filesScanned: number; dataComplete: boolean };
-  score: { value: number; grade: string; breakdown: { label: string; penalty: number }[] };
+  meta: { project: string; generatedAt: string; tool: string; offline: boolean; packageManager: 'npm' | 'pnpm' | 'yarn'; warnings: string[]; filesScanned: number; dataComplete: boolean; lockfileStatus: LockfileStatus };
+  score: { value: number | null; grade: string; breakdown: { label: string; penalty: number }[] };
   split: { prod: ScopeStats; dev: ScopeStats };
   /** Raw risk findings, before fix resolution/hiding. Used for CI predicates. */
   findings: Finding[];

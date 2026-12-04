@@ -5,6 +5,10 @@ const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;'
 
 const RANK: Record<string, number> = { CRITICAL: 5, HIGH: 4, MEDIUM: 3, LOW: 2, UNKNOWN: 1 };
 
+function scoreText(r: AuditReport): string {
+  return r.score.value == null ? 'n/a (incomplete)' : `${r.score.value}/100 (${r.score.grade})`;
+}
+
 export function renderHtml(r: AuditReport): string {
   const rows = r.resolutions.map((x) => {
     const sev = Math.max(0, ...x.issues.map((i) => (i.kind === 'vuln' ? RANK[i.severity] ?? 1 : 0)));
@@ -25,7 +29,7 @@ export function renderHtml(r: AuditReport): string {
 </select>
 <span id="count" class="muted"></span></div>` : '';
   const stat = (l: string, s: AuditReport['split']['prod']) => `<tr><td>${l}</td><td>${s.packages}</td><td>${s.flagged}</td><td>${s.vulns.CRITICAL}</td><td>${s.vulns.HIGH}</td><td>${s.vulns.MEDIUM + s.vulns.LOW + s.vulns.UNKNOWN}</td><td>${s.deprecated}</td><td>${s.abandoned}</td></tr>`;
-  const color = r.score.value >= 80 ? '#2e7d32' : r.score.value >= 50 ? '#ed6c02' : '#c62828';
+  const color = r.score.value == null ? '#ed6c02' : r.score.value >= 80 ? '#2e7d32' : r.score.value >= 50 ? '#ed6c02' : '#c62828';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dependency Audit — ${esc(r.meta.project)}</title>
 <style>
@@ -41,10 +45,11 @@ code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:12px}.sc
 .score{font-size:42px;font-weight:700;color:${color}}.CRITICAL,.HIGH{color:#c62828}.MEDIUM{color:#ed6c02}.muted{color:var(--muted)}
 </style></head><body>
 <h1>Dependency Audit — ${esc(r.meta.project)}</h1><p class="muted">Generated ${esc(r.meta.generatedAt)}</p>
-<div class="score">${r.score.value}/100 <small>(${r.score.grade})</small></div>
+${r.meta.lockfileStatus !== 'ok' ? `<p style="padding:12px;border-radius:8px;background:#fff3cd;color:#7a4b00;border:1px solid #ffe69c"><strong>LOCKFILE INCOMPLETE:</strong> ${esc(r.meta.warnings[0] ?? 'Lockfile could not be read; results are partial.')}</p>` : ''}
+<div class="score">${r.score.value == null ? 'n/a <small>(incomplete)</small>' : `${r.score.value}/100 <small>(${r.score.grade})</small>`}</div>
 <h2>Prod vs dev risk</h2><table><tr><th>Scope</th><th>Packages</th><th>Flagged</th><th>Critical</th><th>High</th><th>Med/Low</th><th>Deprecated</th><th>Abandoned</th></tr>${stat('prod', r.split.prod)}${stat('dev', r.split.dev)}</table>
-<h2>Unused (${r.unused.length})</h2>${r.unused.length ? `<p><code>${esc(removeCmd(r.meta.packageManager, r.unused.map((u) => u.name)))}</code></p><ul>${r.unused.map((u) => `<li><code>${esc(u.name)}</code> <span class="muted">${esc(u.section)}</span></li>`).join('')}</ul>` : '<p>None ✅</p>'}
-<h2>Phantom (${r.phantom.length})</h2>${r.phantom.length ? `<ul>${r.phantom.map((p) => `<li><code>${esc(p.name)}</code> — ${esc(p.files.join(', '))} — <code>${esc(p.command)}</code> <span class="muted">(${p.confidence} confidence)</span></li>`).join('')}</ul>` : '<p>None ✅</p>'}
+<h2>Unused (${r.unused.length})</h2>${r.unused.length ? `<p><code>${esc(removeCmd(r.meta.packageManager, r.unused.map((u) => u.name)))}</code></p><ul>${r.unused.map((u) => `<li><code>${esc(u.name)}</code> <span class="muted">${esc(u.section)}</span></li>`).join('')}</ul>` : `<p>${r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : 'None ✅'}</p>`}
+<h2>Phantom (${r.phantom.length})</h2>${r.phantom.length ? `<ul>${r.phantom.map((p) => `<li><code>${esc(p.name)}</code> — ${esc(p.files.join(', '))} — <code>${esc(p.command)}</code> <span class="muted">(${p.confidence} confidence)</span></li>`).join('')}</ul>` : `<p>${r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : 'None ✅'}</p>`}
 <h2>Install scripts (${r.installScripts.length})</h2>${r.installScripts.length ? `<ul>${r.installScripts.map((s) => `<li><code>${esc(s.name)}@${esc(s.version)}</code> <span class="muted">${s.scope}</span></li>`).join('')}</ul>` : '<p>None found in the lockfile. ✅</p>'}
 <h2>Redundant overrides (${r.redundantOverrides.length})</h2>${r.redundantOverrides.length ? `<ul>${r.redundantOverrides.map((o) => `<li><code>${esc(o.key)}: ${esc(o.spec)}</code> — ${o.status}: ${esc(o.reason)}</li>`).join('')}</ul>` : '<p>None ✅</p>'}
 <h2>Vulnerability &amp; deprecation resolution</h2>

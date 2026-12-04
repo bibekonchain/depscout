@@ -50,7 +50,11 @@ export function finalizeGraph(nodes: Map<string, GNode>, edges: GEdge[], rootEdg
     while (q.length) for (const e of out.get(q.pop()!) ?? []) if (!seen.has(e.to)) { seen.add(e.to); q.push(e.to); }
     return seen;
   };
-  const prod = reach([...roots.values()].filter((r) => r.kind !== 'dev').map((r) => r.id));
+  const prodStarts = [...roots.values()].filter((r) => r.kind !== 'dev').map((r) => r.id);
+  for (const e of edges) {
+    if (e.from.startsWith('workspace:') && e.kind !== 'dev') prodStarts.push(e.to);
+  }
+  const prod = reach(prodStarts);
   const byName = new Map<string, GNode[]>();
   for (const n of nodes.values()) {
     n.scope = prod.has(n.id) ? 'prod' : 'dev';

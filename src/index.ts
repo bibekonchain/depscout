@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import type { AuditReport, Finding, HygieneKind, Severity } from './types.js';
+import type { AuditReport, Finding, HygieneKind, LockfileStatus, Severity } from './types.js';
 import { SEV_ORDER } from './types.js';
 import { Http } from './util/http.js';
 import { info, warn } from './util/log.js';
@@ -52,6 +52,10 @@ export function isActionableFinding(f: Finding, graph: Pick<Graph, 'roots'>, all
   return allAbandoned || f.issues.some((i) => i.kind !== 'abandoned') || f.nodeIds.some((id) => graph.roots.has(id));
 }
 
+function manifestDeclaresDeps(pkg: any): boolean {
+  return ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'].some((k) => Object.keys(pkg?.[k] ?? {}).length > 0);
+}
+
 export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   if (!Number.isInteger(o.maxRoots) || o.maxRoots < 1) {
     throw new Error(`--max-roots must be an integer >= 1 (received ${o.maxRoots}).`);
@@ -64,14 +68,28 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   const warnings: string[] = [];
 
   let graph = null;
+  let lockfileStatus: LockfileStatus = 'ok';
+  let lockfileIncomplete = false;
   if (pmInfo.lock) {
     try {
       const text = await fs.readFile(path.join(o.cwd, pmInfo.lock), 'utf8');
       if (pmInfo.lock === 'package-lock.json') graph = buildGraph(JSON.parse(text), pkg);
       else if (pmInfo.lock === 'pnpm-lock.yaml') graph = buildPnpmGraph(text, pkg);
       else graph = buildYarnGraph(text, pkg);
-    } catch (e) { warnings.push((e as Error).message); }
+      const realPkgs = graph ? [...graph.nodes.values()].filter((n) => n.id !== '' && !n.workspace).length : 0;
+      if (realPkgs === 0 && manifestDeclaresDeps(pkg)) {
+        lockfileStatus = 'empty';
+        lockfileIncomplete = true;
+        warnings.unshift(`Lockfile ${pmInfo.lock} parsed but contains zero packages while package.json declares dependencies: results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
+        graph = null;
+      }
+    } catch (e) {
+      lockfileStatus = 'unreadable';
+      lockfileIncomplete = true;
+      warnings.unshift(`Lockfile ${pmInfo.lock} exists but could not be parsed: ${(e as Error).message}. Results are incomplete.`);
+    }
   } else {
+    lockfileStatus = 'empty';
     const file = pm === 'npm' ? 'package-lock.json' : pm === 'pnpm' ? 'pnpm-lock.yaml' : 'yarn.lock';
     warnings.push(`Detected ${pm} (${pmInfo.source}) but no ${file} found: vulnerability tracing, deprecation and override checks were skipped. Run \`${installCmd(pm)}\` first.`);
   }
@@ -90,15 +108,27 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
 
   let findings: AuditReport['resolutions'] = [];
   let rawFindings: Finding[] = [];
-  let dataComplete = true;
+  let dataComplete = !lockfileIncomplete;
   let split = computeSplit([], { prod: 0, dev: 0 });
-  let score = computeScore([], scan.unused, scan.phantom, []);
+  let score = lockfileIncomplete
+    ? { value: null as number | null, grade: 'n/a', breakdown: [] as { label: string; penalty: number }[] }
+    : computeScore([], scan.unused, scan.phantom, []);
   let redundant: AuditReport['redundantOverrides'] = [];
   const snippet: Record<string, string> = {};
   const triage: AuditReport['triage'] = { auto: [], reviewSoon: [], investigate: [] };
 
   if (graph) {
     const risk = await analyzeRisk(graph, { osv, registry }, { maxAgeYears: o.maxAgeYears, timing: T });
+    // annotate findings with workspace when possible (pnpm importer deps)
+    const wsByDep = new Map<string, string[]>();
+    for (const wd of graph.workspaceDeps ?? []) {
+      const arr = wsByDep.get(wd.name) ?? wsByDep.set(wd.name, []).get(wd.name)!;
+      if (!arr.includes(wd.workspace)) arr.push(wd.workspace);
+    }
+    for (const f of risk.findings) {
+      const ws = wsByDep.get(f.name);
+      if (ws?.length === 1) f.workspace = ws[0];
+    }
     rawFindings = risk.findings;
     if (!o.offline && !risk.osvOk) {
       warnings.push('OSV.dev was unreachable: vulnerability results are incomplete.');
@@ -117,7 +147,6 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     split = computeSplit(risk.findings, risk.totals);
     const direct = new Set([...graph.roots.values()].map((r) => r.name));
     score = computeScore(risk.findings, scan.unused, scan.phantom, redundant, direct);
-    // Transitive packages that are merely "old" are counted in the stats but only expanded with --all-abandoned.
     const actionable = risk.findings.filter((f) => isActionableFinding(f, graph!, o.allAbandoned));
     const hidden = risk.findings.length - actionable.length;
     if (hidden > 0) warnings.push(`${hidden} transitive package(s) flagged only as "no release in ${o.maxAgeYears}+ years" are in the stats only: not scored or listed as actionable risk; use --all-abandoned to include them.`);
@@ -129,6 +158,10 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
         graph, registry, osv, depsdev, vulnDb: risk.vulnDb, pm,
         opts: { maxRoots: o.maxRoots, alternatives: o.alternatives && !o.offline, maxAgeYears: o.maxAgeYears },
       }));
+      for (const r of findings) {
+        const ws = wsByDep.get(r.name);
+        if (ws?.length === 1) r.workspace = ws[0];
+      }
     }
     for (const r of findings) {
       const e = r.recommendation.overrideEntry;
@@ -163,7 +196,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     : [];
 
   return {
-    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete },
+    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete, lockfileStatus },
     score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, installScripts, redundantOverrides: redundant,
     resolutions: findings, overridesSnippet: snippet, triage, commands, needsReview,
   };

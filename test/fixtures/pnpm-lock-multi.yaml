@@ -1,0 +1,28 @@
+lockfileVersion: '6.0'
+settings:
+  autoInstallPeers: true
+---
+lockfileVersion: '9.0'
+
+importers:
+  .:
+    dependencies:
+      a:
+        specifier: ^1.0.0
+        version: 1.0.0
+    devDependencies:
+      d:
+        specifier: ^1.0.0
+        version: 1.0.0
+
+packages:
+  a@1.0.0: {}
+  '@scope/c@1.0.0': {}
+  d@1.0.0: {}
+
+snapshots:
+  a@1.0.0:
+    dependencies:
+      '@scope/c': 1.0.0
+  '@scope/c@1.0.0': {}
+  d@1.0.0: {}

@@ -12,25 +12,33 @@ export function issueLabel(i: Issue): string {
 const statRow = (label: string, s: ScopeStats) =>
   `| ${label} | ${s.packages} | ${s.flagged} | ${s.vulns.CRITICAL} | ${s.vulns.HIGH} | ${s.vulns.MEDIUM + s.vulns.LOW + s.vulns.UNKNOWN} | ${s.deprecated} | ${s.abandoned} |`;
 
+function scoreText(r: AuditReport): string {
+  return r.score.value == null ? 'n/a (incomplete)' : `${r.score.value}/100 (${r.score.grade})`;
+}
+
 export function renderMarkdown(r: AuditReport): string {
   const L: string[] = [];
   L.push(`# Dependency Audit Report — ${r.meta.project}`, '', `_Generated ${r.meta.generatedAt} by ${r.meta.tool}${r.meta.offline ? ' (offline mode: no network checks)' : ''}_`, '');
-  L.push(`## Project Health Score: **${r.score.value}/100 (${r.score.grade})**`, '');
+  if (r.meta.lockfileStatus !== 'ok') L.push('> ⚠️ **LOCKFILE INCOMPLETE:** ' + (r.meta.warnings[0] ?? 'Lockfile could not be read; results are partial.'), '');
+  L.push(`## Project Health Score: **${scoreText(r)}**`, '');
   if (r.score.breakdown.length) L.push(r.score.breakdown.map((b) => `- ${b.label}: −${b.penalty}`).join('\n'), '');
   L.push('## Production vs Development Risk', '', '| Scope | Packages | Flagged | Critical | High | Med/Low | Deprecated | Abandoned |', '|---|---:|---:|---:|---:|---:|---:|---:|', statRow('prod', r.split.prod), statRow('dev', r.split.dev), '');
 
   L.push('## Unused & Phantom Packages', '');
-  if (!r.unused.length && !r.phantom.length) L.push('None found. ✅', '');
+  if (!r.unused.length && !r.phantom.length) L.push(r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : 'None found. ✅', '');
   if (r.unused.length) {
-    L.push(`### Unused (${r.unused.length}) — declared in package.json but never imported, referenced in scripts, or configured`, '', '| Package | Section | Range |', '|---|---|---|');
-    for (const u of r.unused) L.push(`| \`${u.name}\` | ${u.section} | \`${u.range}\` |`);
+    const hasWs = r.unused.some((u) => u.workspace);
+    L.push(`### Unused (${r.unused.length}) — declared in package.json but never imported, referenced in scripts, or configured`, '', hasWs ? '| Workspace | Package | Section | Range |' : '| Package | Section | Range |', hasWs ? '|---|---|---|---|' : '|---|---|---|');
+    for (const u of r.unused) L.push(hasWs ? `| ${u.workspace ?? 'root'} | \`${u.name}\` | ${u.section} | \`${u.range}\` |` : `| \`${u.name}\` | ${u.section} | \`${u.range}\` |`);
     L.push('', '```sh', removeCmd(r.meta.packageManager, r.unused.map((u) => u.name)), '```', '', '> Review before removing: packages loaded purely by convention at runtime can look unused. Use `--ignore <pkg>` to silence them.', '');
   }
   if (r.phantom.length) {
-    L.push(`### Phantom (${r.phantom.length}) — imported but not declared in package.json`, '', '| Package | Imported from | Currently resolved via | Confidence | Fix |', '|---|---|---|---|---|');
+    const hasWs = r.phantom.some((p) => p.workspace);
+    L.push(`### Phantom (${r.phantom.length}) — imported but not declared in package.json`, '', hasWs ? '| Workspace | Package | Imported from | Currently resolved via | Confidence | Fix |' : '| Package | Imported from | Currently resolved via | Confidence | Fix |', hasWs ? '|---|---|---|---|---|---|' : '|---|---|---|---|---|');
     for (const p of r.phantom) {
       const via = p.installedVia.length ? `transitive of ${p.installedVia.join(', ')}` : '— (not in lockfile)';
-      L.push(`| \`${p.name}\` | ${cell(p.files.map((f) => `\`${f}\``).join(', '))}${p.fileCount > p.files.length ? ` +${p.fileCount - p.files.length}` : ''} | ${via} | ${p.confidence}${p.confidence === 'low' ? ' (maybe a path alias)' : ''} | \`${p.command}\` |`);
+      const row = `\`${p.name}\` | ${cell(p.files.map((f) => `\`${f}\``).join(', '))}${p.fileCount > p.files.length ? ` +${p.fileCount - p.files.length}` : ''} | ${via} | ${p.confidence}${p.confidence === 'low' ? ' (maybe a path alias)' : ''} | \`${p.command}\``;
+      L.push(hasWs ? `| ${p.workspace ?? 'root'} | ${row} |` : `| ${row} |`);
     }
     L.push('');
   }
@@ -52,14 +60,16 @@ export function renderMarkdown(r: AuditReport): string {
   }
 
   L.push('## Vulnerability & Deprecation Resolution Table', '');
-  if (!r.resolutions.length) L.push('No vulnerable, deprecated or abandoned packages found. ✅', '');
+  if (!r.resolutions.length) L.push(r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : 'No vulnerable, deprecated or abandoned packages found. ✅', '');
   else {
-    L.push('| Package | Scope | Confidence | Issue | Root → leaf path | Recommended fix | How it solves the issue |', '|---|---|---|---|---|---|---|');
+    const hasWs = r.resolutions.some((x) => x.workspace);
+    L.push(hasWs ? '| Workspace | Package | Scope | Confidence | Issue | Root → leaf path | Recommended fix | How it solves the issue |' : '| Package | Scope | Confidence | Issue | Root → leaf path | Recommended fix | How it solves the issue |', hasWs ? '|---|---|---|---|---|---|---|---|' : '|---|---|---|---|---|---|---|');
     for (const x of r.resolutions) {
       const rec = x.recommendation;
       const fix = `**${rec.title}**<br>\`${cell(rec.command)}\`${rec.others.length ? `<br>_also considered: ${cell(rec.others.join('; '))}_` : ''}`;
       const files = x.affectedFiles.length ? `<br>_imported by: ${cell(x.affectedFiles.slice(0, 3).map((f) => `\`${f}\``).join(', '))}${x.affectedFiles.length > 3 ? ` +${x.affectedFiles.length - 3}` : ''}_` : '';
-      L.push(`| \`${x.name}@${x.version}\` | ${x.scope} | ${x.confidence} | ${cell(x.issues.map(issueLabel).join('\n'))}${x.note ? `<br>_${cell(x.note)}_` : ''}${files} | \`${x.path.join(' → ')}\` (${x.rootCount} root${x.rootCount === 1 ? '' : 's'})${x.extraRoots ? ` _(+${x.extraRoots} more analysed separately)_` : ''} | ${fix} | ${cell(rec.explanation)} |`);
+      const row = `\`${x.name}@${x.version}\` | ${x.scope} | ${x.confidence} | ${cell(x.issues.map(issueLabel).join('\n'))}${x.note ? `<br>_${cell(x.note)}_` : ''}${files} | \`${x.path.join(' → ')}\` (${x.rootCount} root${x.rootCount === 1 ? '' : 's'})${x.extraRoots ? ` _(+${x.extraRoots} more analysed separately)_` : ''} | ${fix} | ${cell(rec.explanation)}`;
+      L.push(hasWs ? `| ${x.workspace ?? 'root'} | ${row} |` : `| ${row} |`);
     }
     L.push('');
     const withAlts = r.resolutions.filter((x) => x.recommendation.alternatives?.length);
