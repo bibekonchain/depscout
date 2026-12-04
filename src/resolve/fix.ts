@@ -29,6 +29,7 @@ const major = (v: string) => semver.major(v);
 const majorRange = (v: string) => (major(v) === 0 ? `0.${semver.minor(v)}` : String(major(v)));
 
 function tierOf(rec: Recommendation): FixTier {
+  if (rec.type === 'remove' && rec.safe === false) return 'review-soon';
   if (rec.type === 'remove' || rec.type === 'refresh' || (rec.type === 'upgrade' && rec.safe)) return 'auto';
   if (rec.type === 'upgrade' && /Peer compatibility blocked by:/.test(rec.explanation)) return 'investigate';
   if (rec.type === 'override' || rec.type === 'upgrade') return 'review-soon';
@@ -213,13 +214,19 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
       const opts: Recommendation[] = [];
 
       if (ctx.unused.has(root.name)) {
+        const peerDepOf = [...ctx.graph.nodes.values()].filter((n) => n.peerDependencies?.[root.name]).map((n) => n.name);
+        const isTypes = root.name.startsWith('@types/');
+        const implicitFramework = ['next', 'react-scripts', 'nuxt', '@remix-run/dev', 'astro', 'sveltekit', '@sveltejs/kit'].some((f) => ctx.graph.byName.has(f) || ctx.unused.has(f) === false);
+        const needsReview = peerDepOf.length > 0 || isTypes || implicitFramework;
         opts.push({
-          type: 'remove', rank: 0, others: [], target: root.name, safe: true,
-          title: `Remove unused ${root.name}`,
+          type: 'remove', rank: needsReview ? 4 : 0, others: [], target: root.name, safe: !needsReview,
+          title: `${needsReview ? 'Verify before removing' : 'Remove unused'} ${root.name}`,
           command: removeCmd(ctx.pm, root.name),
-          explanation: hops.length
-            ? `${root.name} is never imported, so uninstalling it removes the whole sub-tree including ${f.name}@${f.version}.`
-            : `${root.name} is never imported, so uninstalling it removes the flagged package with no replacement needed.`,
+          explanation: needsReview
+            ? `${root.name} appears unused by source scan, but ${peerDepOf.length ? `it is a peer dependency of ${peerDepOf.slice(0,3).join(', ')}` : isTypes ? 'it is an @types package that may be loaded implicitly' : 'the workspace uses a framework that may load it implicitly'}. Verify before removing.`
+            : hops.length
+              ? `${root.name} is never imported, so uninstalling it removes the whole sub-tree including ${f.name}@${f.version}.`
+              : `${root.name} is never imported, so uninstalling it removes the flagged package with no replacement needed.`,
         });
       }
 
