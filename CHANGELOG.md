@@ -4,61 +4,27 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.3-dev] - Unreleased
+## [0.1.3] - 2026-12-04
 
 ### Added
-
-- Workspace/monorepo support: detects `workspaces` and `pnpm-workspace.yaml`, resolves unused/phantom per nearest package.json, reports workspace attribution, and uses pnpm `importers` for per-workspace prod/dev deps.
-- `meta.lockfileStatus` (`ok|unreadable|empty`) and incomplete-lockfile reporting.
-
-### Changed
-
-- Major root-dependency upgrade recommendations are moved to `investigate` when installed peer dependents declare incompatible peer ranges; explanation names the blocking package and range.
-- Unreadable or empty-while-declared lockfiles no longer render a green all-clear; score is `n/a (incomplete)`, hygiene scoring penalties are skipped, and `--strict` exits 2.
-
-### Fixed
-
-- pnpm lockfile parser accepts multi-document YAML and selects the lockfile document.
-- `/// <reference types="x" />` is satisfied by `x`, `@types/x`, or Node built-in types and no longer reported as phantom `@types/x`.
-- CSS imports in a workspace count toward that workspace package.json.
-
-### Tests
-
-- Added fixtures/tests for pnpm multi-document lockfiles, lockfile incompleteness, monorepo workspace resolution, and peer-compatibility upgrade gating.
-
-## [0.1.2] - Unreleased
-
-### Added
-
-- Triage tiers (**auto-apply**, **review soon**, **investigate**) in Markdown, HTML, terminal and JSON, plus
-  confidence, affected source files and root count on every resolution.
-- `--fail-on-hygiene` for `deprecated`, `abandoned`, `unused`, `phantom` and `overrides`; `--fail-on-vuln` replaces
-  `--fail-on` as the preferred vulnerability threshold (the old flag remains a hidden alias).
-- `--strict` exits `2` when OSV/registry data is incomplete, and reports now expose `meta.dataComplete`.
-- npm/pnpm `hasInstallScript` metadata in reports.
-- pnpm lockfile v6 support and Yarn Berry (`__metadata`) lockfile support, with clear errors for unsupported formats.
+- Workspace/monorepo detection and per-workspace unused/phantom attribution; pnpm importer-aware graph deps.
+- `meta.lockfileStatus`, `meta.supportLevel`, and `meta.lockfileDocuments` for lockfile coverage/health reporting.
+- Triage tiers (`auto`, `review-soon`, `investigate`), confidence, affected files, root count, install-script metadata, and hygiene CI flags (`--fail-on-hygiene`, `--strict`, `--fail-on-vuln` alias support).
+- Lockfile sanity guards for empty/incomplete/multi-document pnpm cases; experimental/incomplete runs avoid green all-clear.
 
 ### Changed
-
-- CI predicates read raw findings, so a high-severity advisory can no longer be hidden by display filtering.
-- Failed OSV checks are `unverified`, never `clean`; upgrade and override candidates are re-checked against OSV and
-  deprecation before being recommended.
-- Alternative-package suggestions require named replacements plus health/similarity/download/maintainer gates, and are
-  limited to deprecated packages or vulnerable packages with no direct fix. Weak matches are labelled as leads.
-- Transitive packages that are only abandoned stay in the stats but are hidden unless `--all-abandoned` is set; direct
-  abandoned packages get a done-vs-dead note.
-- Peer dependencies are followed during trace/simulation instead of being treated as dropped sub-trees.
+- Support matrix made explicit: npm lockfile v2/v3 stable; pnpm, Yarn, workspaces/monorepos experimental.
+- Unused-package removals are always `review-soon` with “verify before removing”; peer/@types/framework cases remain cautious.
+- Major upgrade recommendations are `investigate` when installed peer dependents declare incompatible ranges.
+- Resolution is fail-safe: per-finding errors become manual/investigate warnings; malformed graph edges are skipped with warnings; CLI has top-level error handler and hidden `--debug`.
 
 ### Fixed
-
-- `--fail-on-hygiene unused|phantom` now checks the actual unused/phantom sections instead of looking for those kinds in
-  resolution findings.
-- `--max-roots` rejects non-integer or `< 1` values.
+- pnpm multi-document YAML parsing selects the largest real document; never merges env/config docs.
+- `/// <reference types="x" />` counts as used for `x`, `@types/x`, or Node builtins; CSS imports count toward nearest workspace package.
+- Lockfile/incomplete data exits `2` with `--strict`; OSV/registry incompleteness is treated conservatively.
 
 ### Tests
-
-- Fixtures for 165 stable transitive abandoned packages, false-positive alternatives, pnpm v6/v9, Yarn Berry and
-  hygiene-default CI behaviour.
+- Added/updated fixtures and node:test coverage for pnpm multi-doc/coverage, lockfile sanity, monorepo/workspaces, peer compat/types, conservative removals, never-crash resolution, and CLI exit codes.
 
 ## [0.1.1] - 2025-12-03
 

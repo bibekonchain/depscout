@@ -79,25 +79,27 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
       else graph = buildYarnGraph(text, pkg);
       lockfileDocuments = (graph as any)?.pnpmLockMeta?.documents;
       const realPkgs = graph ? [...graph.nodes.values()].filter((n) => n.id !== '' && !n.workspace).length : 0;
-      const declaredDirect = ['dependencies','devDependencies','optionalDependencies','peerDependencies'].reduce((a,k)=>a+Object.keys(pkg?.[k]??{}).length,0);
+      const rootDeclared = ['dependencies','devDependencies','optionalDependencies','peerDependencies'].reduce((a,k)=>a+Object.keys(pkg?.[k]??{}).length,0);
+      const wsDeclared = (graph?.workspaceDeps ?? []).length;
+      const declaredDirect = rootDeclared + wsDeclared;
       const transitiveEdges = graph ? [...graph.out.entries()].some(([from, es]) => from !== '' && es.length > 0) : false;
       const pnpmMeta = (graph as any)?.pnpmLockMeta;
       const chosenDocPkgs = pnpmMeta ? Math.max(pnpmMeta.chosenPackages ?? 0, pnpmMeta.chosenSnapshots ?? 0) : 0;
       const otherDocHasMore = pnpmMeta ? pnpmMeta.documents.some((d: any) => !d.chosen && Math.max(d.packages, d.snapshots) > chosenDocPkgs) : false;
       const coverageLow = pnpmMeta && chosenDocPkgs > 0 ? realPkgs < chosenDocPkgs * 0.9 : false;
-      if (realPkgs === 0 && manifestDeclaresDeps(pkg)) {
+      if (realPkgs === 0 && (rootDeclared > 0 || wsDeclared > 0)) {
         lockfileStatus = 'empty';
         lockfileIncomplete = true;
-        warnings.unshift(`Lockfile ${pmInfo.lock} parsed but contains zero packages while package.json declares dependencies: results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
+        warnings.unshift(`Lockfile ${pmInfo.lock} parsed but contains zero packages while manifests declare dependencies: results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
         graph = null;
-      } else if (graph && (declaredDirect > 0 && (realPkgs < declaredDirect || !transitiveEdges) || coverageLow || otherDocHasMore)) {
+      } else if (graph && (declaredDirect > 0 && realPkgs < declaredDirect || coverageLow || otherDocHasMore)) {
         lockfileStatus = 'empty';
         lockfileIncomplete = true;
         const reason = coverageLow
           ? `graph covers ${realPkgs} packages but chosen lockfile document has ${chosenDocPkgs}`
           : otherDocHasMore
             ? 'another lockfile document has more packages than the chosen one'
-            : `graph looks incomplete (${realPkgs} packages, transitive edges: ${transitiveEdges ? 'yes' : 'no'}, declared direct deps: ${declaredDirect})`;
+            : `graph looks incomplete (${realPkgs} packages, declared direct deps: ${declaredDirect})`;
         warnings.unshift(`Lockfile ${pmInfo.lock} ${reason}: results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
         graph = null;
       }

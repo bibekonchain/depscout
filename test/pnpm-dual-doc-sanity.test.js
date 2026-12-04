@@ -20,8 +20,10 @@ test('pnpm dual-doc: incomplete when graph covers <90% of chosen document packag
   await copyDir(src, dir);
   const lock = path.join(dir, 'pnpm-lock.yaml');
   const orig = await fs.readFile(lock, 'utf8');
-  const extraPkgs = Array.from({ length: 200 }, (_, i) => `  ghost@1.0.${i}:\n    resolution: {integrity: sha512-g${i}}`).join('\n');
-  const broken = orig.replace('\nsnapshots:\n', `\n${extraPkgs}\nsnapshots:\n`);
+  // Inflate chosen doc package count with invalid keys (not graph nodes) so coverage < 90%.
+  const extraPkgs = Array.from({ length: 400 }, (_, i) => `  bad-key-${i}:\n    resolution: {integrity: sha512-g${i}}`).join('\n');
+  const parts = orig.split('\npackages:\n');
+  const broken = parts.length === 3 ? parts[0] + '\npackages:\n' + parts[1] + '\npackages:\n' + extraPkgs + '\n' + parts[2] : orig;
   await fs.writeFile(lock, broken);
   const report = await runAudit({ cwd: dir, offline: true, maxAgeYears: 2, concurrency: 1, ignore: [], exclude: [], maxRoots: 6, alternatives: false, allAbandoned: false, strict: true, cache: false });
   assert.equal(report.meta.lockfileStatus, 'empty');

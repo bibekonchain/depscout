@@ -1,6 +1,6 @@
 {
   "name": "@bibek_kunwar/depscout",
-  "version": "0.1.3-dev",
+  "version": "0.1.3",
   "description": "Dependency auditor that finds what `npm audit` misses: unused/phantom deps, deep transitive CVEs, deprecated/abandoned packages, redundant overrides, and concrete fixes.",
   "type": "module",
   "bin": {
@@ -22,7 +22,7 @@
     "dev": "tsx src/cli.ts",
     "check": "node dist/cli.js",
     "test": "npm run build && node --test test/*.test.js",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
     "dependencies",

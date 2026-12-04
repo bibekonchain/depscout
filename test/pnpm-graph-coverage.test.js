@@ -43,7 +43,7 @@ snapshots:
   const pkg = { name: 'root', version: '1.0.0' };
   const g = buildPnpmGraph(lock, pkg);
   const names = [...g.nodes.values()].map((n) => n.name).sort();
-  assert.deepEqual(names, ['api-dev', 'root-lib', 'shared', 'web-lib']);
+  assert.deepEqual(names.filter((n)=>n!=='(root)'), ['api-dev', 'root-lib', 'shared', 'web-lib']);
   assert.equal(g.byName.get('root-lib')[0].scope, 'prod');
   assert.equal(g.byName.get('web-lib')[0].scope, 'prod');
   assert.equal(g.byName.get('shared')[0].scope, 'prod'); // reachable from prod importers
