@@ -137,18 +137,16 @@ export function buildPnpmGraph(text: string, pkg: any): Graph {
         const to = resolveRef(dn, ref);
         if (!to) continue;
         edges.push({ from, to, name: dn, range, kind });
-        if (asRoot) rootEdges.push({ to, name: dn, range, kind });
-        if (!asRoot) workspaceDeps.push({ name: dn, range, kind, workspace: from.replace(/^workspace:/, '') });
+        rootEdges.push({ to, name: dn, range, kind });
+        if (from.startsWith('workspace:')) workspaceDeps.push({ name: dn, range, kind, workspace: from.replace(/^workspace:/, '') });
       }
     }
   };
 
-  const rootImporter = lock.importers?.['.'];
-  if (rootImporter) {
-    addImporterEdges(rootImporter, '', true);
+  if (importerEntries.length) {
     for (const [dir, imp] of importerByDir) {
-      if (dir === '') continue;
-      addImporterEdges(imp, `workspace:${dir}`, false);
+      const from = dir === '' ? '' : `workspace:${dir}`;
+      addImporterEdges(imp, from, true);
     }
   } else {
     addImporterEdges({
