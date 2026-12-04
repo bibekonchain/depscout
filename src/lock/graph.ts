@@ -9,10 +9,12 @@ export interface GNode {
   bin: Record<string, string>;
   workspace: boolean;
   hasInstallScript?: boolean;
+  peerDependencies?: Record<string, string>;
 }
 export interface GEdge { from: string; to: string; name: string; range: string; kind: RootDep['kind'] }
 export interface RootDep { id: string; name: string; range: string; kind: 'prod' | 'dev' | 'optional' | 'peer' }
 export interface RootEdge { to: string; name: string; range: string; kind: RootDep['kind'] }
+export interface WorkspaceDep { name: string; range: string; kind: RootDep['kind']; workspace: string }
 export interface Graph {
   nodes: Map<string, GNode>;
   out: Map<string, GEdge[]>;
@@ -21,6 +23,7 @@ export interface Graph {
   byName: Map<string, GNode[]>;
   /** Package names any installed package lists in peerDependencies. */
   peers: Set<string>;
+  workspaceDeps?: WorkspaceDep[];
 }
 
 const nameFromPath = (p: string) => p.slice(p.lastIndexOf('node_modules/') + 'node_modules/'.length);
@@ -74,6 +77,7 @@ export function buildGraph(lock: any, pkg: any): Graph {
       id: p, name, version: e.version ?? '', scope: 'dev', deprecated: e.deprecated,
       bin: normBin(e.bin, name), workspace: p !== '' && !p.includes('node_modules/'),
       hasInstallScript: e.hasInstallScript === true || scripts.some((s) => /^(?:pre|post)?install$/.test(s)),
+      peerDependencies: e.peerDependencies && typeof e.peerDependencies === 'object' ? { ...e.peerDependencies } : undefined,
     });
   }
 

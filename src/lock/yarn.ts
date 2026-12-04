@@ -111,7 +111,7 @@ export function buildYarnGraph(text: string, pkg: any): Graph {
     if (!b.version) continue;
     let id = `${b.name}@${b.version}`;
     for (let i = 2; nodes.has(id); i++) id = `${b.name}@${b.version}#${i}`;
-    const node: GNode = { id, name: b.name, version: b.version, scope: 'dev', bin: {}, workspace: false };
+    const node: GNode = { id, name: b.name, version: b.version, scope: 'dev', bin: {}, workspace: false, peerDependencies: Object.keys(b.peer).length ? { ...b.peer } : undefined };
     nodes.set(id, node);
     idOf.set(b, id);
     (byName.get(b.name) ?? byName.set(b.name, []).get(b.name)!).push(node);

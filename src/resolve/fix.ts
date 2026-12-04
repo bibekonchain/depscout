@@ -30,6 +30,7 @@ const majorRange = (v: string) => (major(v) === 0 ? `0.${semver.minor(v)}` : Str
 
 function tierOf(rec: Recommendation): FixTier {
   if (rec.type === 'remove' || rec.type === 'refresh' || (rec.type === 'upgrade' && rec.safe)) return 'auto';
+  if (rec.type === 'upgrade' && /Peer compatibility blocked by:/.test(rec.explanation)) return 'investigate';
   if (rec.type === 'override' || rec.type === 'upgrade') return 'review-soon';
   return 'investigate';
 }
@@ -57,7 +58,6 @@ function makeBad(f: Finding, ctx: FixCtx) {
 
 type Bad = ReturnType<typeof makeBad>;
 
-interface UpgradeOpt { version: string; dropped: boolean; leafVersion?: string; major: boolean; inRange: boolean }
 interface OverrideOpt { version: string; major: boolean; blockers: { parent: string; range: string; direct: boolean }[] }
 
 async function simulate(ctx: FixCtx, rootName: string, rootVer: string, steps: TraceStep[]) {
@@ -78,12 +78,39 @@ async function simulate(ctx: FixCtx, rootName: string, rootVer: string, steps: T
   return { status: 'resolved' as const, leafVersion: ver };
 }
 
+export interface PeerBlocker { dependent: string; range: string }
+export interface UpgradeOpt { version: string; dropped: boolean; leafVersion?: string; major: boolean; inRange: boolean; peerBlockers?: PeerBlocker[] }
+
+function peerBlockersFor(ctx: FixCtx, rootName: string, version: string): PeerBlocker[] {
+  const blockers: PeerBlocker[] = [];
+  for (const n of ctx.graph.nodes.values()) {
+    if (n.id === '' || n.workspace) continue;
+    const range = n.peerDependencies?.[rootName];
+    if (!range) continue;
+    // only consider installed packages that actually depend on this root in the graph
+    const depends = (ctx.graph.out.get(n.id) ?? []).some((e) => e.name === rootName) || ctx.graph.roots.has(n.id) || true;
+    if (!depends) continue;
+    if (!semver.validRange(range) || !semver.satisfies(version, range, { includePrerelease: true })) {
+      blockers.push({ dependent: n.name, range });
+    }
+  }
+  // dedupe by dependent+range
+  const seen = new Set<string>();
+  return blockers.filter((b) => {
+    const k = `${b.dependent}|${b.range}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 export async function findUpgrade(ctx: FixCtx, root: RootDep, current: string, steps: TraceStep[], leafName: string, bad: Bad): Promise<UpgradeOpt | null> {
   if (!ctx.registry) return null;
   const rp = await ctx.registry.get(root.name, true);
   if (!rp) return null;
   const cands = rp.stable.filter((v) => semver.valid(current) && semver.gt(v, current));
   if (!cands.length) return null;
+  let blocked: UpgradeOpt | null = null;
   const test = async (v: string) => {
     if (await bad(root.name, v)) return null;
     if ((await checkOnOsv(ctx, root.name, v)) !== 'clean') return null;
@@ -100,9 +127,14 @@ export async function findUpgrade(ctx: FixCtx, root: RootDep, current: string, s
   const lr = await test(latest);
   for (const v of limited) {
     const r = v === latest ? lr : await test(v);
-    if (r) return { version: v, ...r, major: major(v) !== major(current), inRange: !!semver.validRange(root.range) && semver.satisfies(v, root.range) };
+    if (!r) continue;
+    const isMajor = major(v) !== major(current);
+    const peerBlockers = isMajor ? peerBlockersFor(ctx, root.name, v) : [];
+    const opt = { version: v, ...r, major: isMajor, inRange: !!semver.validRange(root.range) && semver.satisfies(v, root.range), peerBlockers } as UpgradeOpt;
+    if (peerBlockers.length) { if (!blocked) blocked = opt; continue; }
+    return opt;
   }
-  return null;
+  return blocked;
 }
 
 type OsvCheck = 'clean' | 'affected' | 'unverified';
@@ -219,12 +251,14 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
           : direct
             ? `${root.name}@${up.version} ${fixText(f)}.`
             : `${root.name}@${up.version} resolves ${f.name}@${up.leafVersion} through the same path, which ${fixText(f)}.`;
-        const safe = up.inRange && !up.major;
+        const peerBlockers = up.peerBlockers ?? [];
+        const safe = up.inRange && !up.major && peerBlockers.length === 0;
+        const peerNote = peerBlockers.length ? ` Peer compatibility blocked by: ${peerBlockers.map((b) => `${b.dependent} requires ${root.name} ${b.range}`).join('; ')}.` : '';
         opts.push({
-          type: 'upgrade', rank: safe ? 2 : 4, others: [], target: `${root.name}@${up.version}`, major: up.major, safe,
+          type: 'upgrade', rank: peerBlockers.length ? 7 : safe ? 2 : 4, others: [], target: `${root.name}@${up.version}`, major: up.major, safe,
           title: `Upgrade ${root.name} → ${up.version}${up.major ? ' (major)' : ''}`,
           command: up.inRange ? updateCmd(ctx.pm, root.name) : addCmd(ctx.pm, `${root.name}@${up.version}`, root.kind === 'dev'),
-          explanation: how + (up.major ? ' Major bump: check the changelog for breaking changes.' : ''),
+          explanation: how + (up.major ? ' Major bump: check the changelog for breaking changes.' : '') + peerNote,
         });
       }
 

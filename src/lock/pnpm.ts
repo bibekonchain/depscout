@@ -1,5 +1,5 @@
 import semver from 'semver';
-import { parse as parseYaml } from 'yaml';
+import { parseAllDocuments } from 'yaml';
 import { finalizeGraph, type GEdge, type GNode, type Graph, type RootDep, type RootEdge } from './graph.js';
 
 const stripSuffix = (ref: string) => ref.replace(/\(.*$/, '').replace(/_.*$/, '');
@@ -35,9 +35,20 @@ function aliasRef(ref: string): { name: string; ref: string } | null {
   return { name: spec.slice(0, at), ref: spec.slice(at + 1) };
 }
 
+function looksLikeLockfile(doc: any): boolean {
+  return !!doc && (doc.lockfileVersion !== undefined || !!doc.importers || !!doc.packages || !!doc.snapshots);
+}
+
 /** Parses pnpm-lock.yaml (v6.0 and v9.0) into the shared dependency Graph. */
 export function buildPnpmGraph(text: string, pkg: any): Graph {
-  const lock = parseYaml(text) as any;
+  let docs: any[];
+  try {
+    docs = parseAllDocuments(text).map((d) => d.toJSON()).filter((d) => d != null);
+  } catch {
+    throw new Error('pnpm-lock.yaml could not be parsed (expected lockfileVersion 6.0 or 9.0). Run `pnpm install` to regenerate it.');
+  }
+  const lock = docs.find((d) => looksLikeLockfile(d) && d.lockfileVersion !== undefined && (!!d.importers || !!d.packages || !!d.snapshots))
+    ?? docs.find((d) => looksLikeLockfile(d));
   if (!lock || (lock.lockfileVersion === undefined && !lock.packages && !lock.snapshots)) {
     throw new Error('pnpm-lock.yaml could not be parsed (expected lockfileVersion 6.0 or 9.0). Run `pnpm install` to regenerate it.');
   }
@@ -60,8 +71,20 @@ export function buildPnpmGraph(text: string, pkg: any): Graph {
       id: key, name: parsed.name, version: parsed.version, scope: 'dev',
       deprecated: meta?.deprecated, bin: {}, workspace: false,
       hasInstallScript: meta?.hasInstallScript === true || snap?.hasInstallScript === true || meta?.requiresBuild === true,
+      peerDependencies: meta?.peerDependencies && typeof meta.peerDependencies === 'object' ? { ...meta.peerDependencies } : undefined,
     });
     for (const n of Object.keys(meta?.peerDependencies ?? {})) peers.add(n);
+  }
+
+  // Workspace packages: mark nodes as workspace when resolved to local importers.
+  const importerEntries = Object.entries<any>(lock.importers ?? {});
+  const importerByDir = new Map<string, any>(importerEntries.map(([k, v]) => [k === '.' ? '' : k.replace(/^\.?\//, ''), v]));
+  for (const [dir, imp] of importerByDir) {
+    if (dir === '') continue;
+    const wsName = imp?.name;
+    if (wsName) {
+      for (const n of nodes.values()) if (n.name === wsName) n.workspace = true;
+    }
   }
 
   const idByName = new Map<string, GNode[]>();
@@ -87,30 +110,51 @@ export function buildPnpmGraph(text: string, pkg: any): Graph {
 
   const edges: GEdge[] = [];
   const rootEdges: RootEdge[] = [];
+  const workspaceDeps: Array<{ name: string; range: string; kind: RootDep['kind']; workspace: string }> = [];
+  const wsNameToImporter = new Map<string, string>();
+  for (const [dir, imp] of importerByDir) {
+    if (dir !== '' && imp?.name) wsNameToImporter.set(imp.name, dir);
+  }
 
-  const importer = lock.importers?.['.'];
-  const sections: [Record<string, any> | undefined, RootDep['kind']][] = importer
-    ? [
-        [importer.dependencies, 'prod'],
-        [importer.optionalDependencies, 'optional'],
-        [importer.peerDependencies, 'peer'],
-        [importer.devDependencies, 'dev'],
-      ]
-    : [
-        [pkg.dependencies, 'prod'],
-        [pkg.optionalDependencies, 'optional'],
-        [pkg.peerDependencies, 'peer'],
-        [pkg.devDependencies, 'dev'],
-      ];
-  for (const [deps, kind] of sections) {
-    for (const [dn, ent] of Object.entries(deps ?? {})) {
-      const range = typeof ent === 'string' ? ent : ent?.specifier ?? ent?.version ?? '';
-      const ref = typeof ent === 'string' ? ent : ent?.version ?? '';
-      const to = resolveRef(dn, ref);
-      if (!to) continue;
-      edges.push({ from: '', to, name: dn, range, kind });
-      rootEdges.push({ to, name: dn, range, kind });
+  const addImporterEdges = (imp: any, from: string, asRoot: boolean) => {
+    const sections: [Record<string, any> | undefined, RootDep['kind']][] = [
+      [imp?.dependencies, 'prod'],
+      [imp?.optionalDependencies, 'optional'],
+      [imp?.peerDependencies, 'peer'],
+      [imp?.devDependencies, 'dev'],
+    ];
+    for (const [deps, kind] of sections) {
+      for (const [dn, ent] of Object.entries(deps ?? {})) {
+        const range = typeof ent === 'string' ? ent : ent?.specifier ?? ent?.version ?? '';
+        const ref = typeof ent === 'string' ? ent : ent?.version ?? '';
+        if (typeof ref === 'string' && /^(?:link|workspace):/.test(ref)) {
+          const targetDir = ref.replace(/^(?:link|workspace):/, '').replace(/^\.?\//, '') || wsNameToImporter.get(dn) || '';
+          const targetName = [...importerByDir.entries()].find(([d]) => d === targetDir)?.[1]?.name ?? dn;
+          // mark workspace target node if present
+          for (const n of nodes.values()) if (n.name === targetName) n.workspace = true;
+          continue;
+        }
+        const to = resolveRef(dn, ref);
+        if (!to) continue;
+        edges.push({ from, to, name: dn, range, kind });
+        if (asRoot) rootEdges.push({ to, name: dn, range, kind });
+        if (!asRoot) workspaceDeps.push({ name: dn, range, kind, workspace: from.replace(/^workspace:/, '') });
+      }
     }
+  };
+
+  const rootImporter = lock.importers?.['.'];
+  if (rootImporter) {
+    addImporterEdges(rootImporter, '', true);
+    for (const [dir, imp] of importerByDir) {
+      if (dir === '') continue;
+      addImporterEdges(imp, `workspace:${dir}`, false);
+    }
+  } else {
+    addImporterEdges({
+      dependencies: pkg.dependencies, optionalDependencies: pkg.optionalDependencies,
+      peerDependencies: pkg.peerDependencies, devDependencies: pkg.devDependencies,
+    }, '', true);
   }
 
   for (const key of keys) {
@@ -132,5 +176,7 @@ export function buildPnpmGraph(text: string, pkg: any): Graph {
   }
 
   for (const n of Object.keys(pkg.peerDependencies ?? {})) peers.add(n);
-  return finalizeGraph(nodes, edges, rootEdges, peers);
+  const g = finalizeGraph(nodes, edges, rootEdges, peers);
+  g.workspaceDeps = workspaceDeps;
+  return g;
 }
