@@ -35,21 +35,41 @@ function aliasRef(ref: string): { name: string; ref: string } | null {
   return { name: spec.slice(0, at), ref: spec.slice(at + 1) };
 }
 
+export interface PnpmLockDocInfo { index: number; importers: number; packages: number; snapshots: number; chosen?: boolean }
+
 function looksLikeLockfile(doc: any): boolean {
   return !!doc && (doc.lockfileVersion !== undefined || !!doc.importers || !!doc.packages || !!doc.snapshots);
 }
 
+function docCounts(doc: any, index: number): PnpmLockDocInfo {
+  return {
+    index,
+    importers: Object.keys(doc?.importers ?? {}).length,
+    packages: Object.keys(doc?.packages ?? {}).length,
+    snapshots: Object.keys(doc?.snapshots ?? {}).length,
+  };
+}
+
 /** Parses pnpm-lock.yaml (v6.0 and v9.0) into the shared dependency Graph. */
 export function buildPnpmGraph(text: string, pkg: any): Graph {
-  let docs: any[];
+  let rawDocs: any[];
   try {
-    docs = parseAllDocuments(text).map((d) => d.toJSON()).filter((d) => d != null);
+    rawDocs = parseAllDocuments(text).map((d) => d.toJSON()).filter((d) => d != null);
   } catch {
     throw new Error('pnpm-lock.yaml could not be parsed (expected lockfileVersion 6.0 or 9.0). Run `pnpm install` to regenerate it.');
   }
-  const lock = docs.find((d) => looksLikeLockfile(d) && d.lockfileVersion !== undefined && (!!d.importers || !!d.packages || !!d.snapshots))
-    ?? docs.find((d) => looksLikeLockfile(d));
-  if (!lock || (lock.lockfileVersion === undefined && !lock.packages && !lock.snapshots)) {
+  const candidates = rawDocs
+    .map((d, i) => ({ d, i, info: docCounts(d, i) }))
+    .filter((x) => looksLikeLockfile(x.d));
+  if (!candidates.length) {
+    throw new Error('pnpm-lock.yaml could not be parsed (expected lockfileVersion 6.0 or 9.0). Run `pnpm install` to regenerate it.');
+  }
+  const scored = candidates.map((x) => ({ ...x, score: x.info.importers + x.info.packages + x.info.snapshots }));
+  scored.sort((a, b) => b.score - a.score || b.i - a.i);
+  const chosen = scored[0];
+  const lock = chosen.d;
+  const lockfileDocuments: PnpmLockDocInfo[] = candidates.map((x) => ({ ...x.info, chosen: x.i === chosen.i }));
+  if (lock.lockfileVersion === undefined && !lock.packages && !lock.snapshots) {
     throw new Error('pnpm-lock.yaml could not be parsed (expected lockfileVersion 6.0 or 9.0). Run `pnpm install` to regenerate it.');
   }
   const major = String(lock.lockfileVersion ?? '').split('.')[0];
@@ -176,5 +196,6 @@ export function buildPnpmGraph(text: string, pkg: any): Graph {
   for (const n of Object.keys(pkg.peerDependencies ?? {})) peers.add(n);
   const g = finalizeGraph(nodes, edges, rootEdges, peers);
   g.workspaceDeps = workspaceDeps;
+  g.pnpmLockMeta = { documents: lockfileDocuments, chosenIndex: chosen.i, chosenPackages: chosen.info.packages, chosenSnapshots: chosen.info.snapshots };
   return g;
 }

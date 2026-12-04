@@ -15,6 +15,7 @@ export interface GEdge { from: string; to: string; name: string; range: string; 
 export interface RootDep { id: string; name: string; range: string; kind: 'prod' | 'dev' | 'optional' | 'peer' }
 export interface RootEdge { to: string; name: string; range: string; kind: RootDep['kind'] }
 export interface WorkspaceDep { name: string; range: string; kind: RootDep['kind']; workspace: string }
+export interface PnpmLockMeta { documents: Array<{ index: number; importers: number; packages: number; snapshots: number; chosen?: boolean }>; chosenIndex: number; chosenPackages: number; chosenSnapshots: number }
 export interface Graph {
   nodes: Map<string, GNode>;
   out: Map<string, GEdge[]>;
@@ -24,6 +25,7 @@ export interface Graph {
   /** Package names any installed package lists in peerDependencies. */
   peers: Set<string>;
   workspaceDeps?: WorkspaceDep[];
+  pnpmLockMeta?: PnpmLockMeta;
 }
 
 const nameFromPath = (p: string) => p.slice(p.lastIndexOf('node_modules/') + 'node_modules/'.length);

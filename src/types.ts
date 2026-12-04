@@ -104,9 +104,10 @@ export interface ScopeStats {
 }
 
 export type LockfileStatus = 'ok' | 'unreadable' | 'empty';
+export interface LockfileDocumentInfo { index: number; importers: number; packages: number; snapshots: number; chosen?: boolean }
 
 export interface AuditReport {
-  meta: { project: string; generatedAt: string; tool: string; offline: boolean; packageManager: 'npm' | 'pnpm' | 'yarn'; warnings: string[]; filesScanned: number; dataComplete: boolean; lockfileStatus: LockfileStatus };
+  meta: { project: string; generatedAt: string; tool: string; offline: boolean; packageManager: 'npm' | 'pnpm' | 'yarn'; warnings: string[]; filesScanned: number; dataComplete: boolean; lockfileStatus: LockfileStatus; lockfileDocuments?: LockfileDocumentInfo[] };
   score: { value: number | null; grade: string; breakdown: { label: string; penalty: number }[] };
   split: { prod: ScopeStats; dev: ScopeStats };
   /** Raw risk findings, before fix resolution/hiding. Used for CI predicates. */

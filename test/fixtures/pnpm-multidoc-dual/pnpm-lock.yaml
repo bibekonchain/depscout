@@ -1,0 +1,127 @@
+---
+lockfileVersion: '9.0'
+importers:
+  .:
+    dependencies:
+      env-only:
+        specifier: ^1.0.0
+        version: 1.0.0
+packages:
+  env-only@1.0.0:
+    resolution: {integrity: sha512-env}
+snapshots:
+  env-only@1.0.0: {}
+---
+lockfileVersion: '9.0'
+importers:
+  .:
+    dependencies:
+      next:
+        specifier: ^15.0.0
+        version: 15.0.0(react@19.0.0)(react-dom@19.0.0)
+      react:
+        specifier: ^19.0.0
+        version: 19.0.0
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.0.0(react@19.0.0)
+  apps/api:
+    dependencies:
+      zod:
+        specifier: ^3.23.0
+        version: 3.23.0
+  apps/web:
+    dependencies:
+      next:
+        specifier: ^15.0.0
+        version: 15.0.0(react@19.0.0)(react-dom@19.0.0)
+      react:
+        specifier: ^19.0.0
+        version: 19.0.0
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.0.0(react@19.0.0)
+packages:
+  next@15.0.0:
+    resolution: {integrity: sha512-next}
+    peerDependencies:
+      react: '^19.0.0'
+      react-dom: '^19.0.0'
+  react@19.0.0:
+    resolution: {integrity: sha512-react}
+  react-dom@19.0.0:
+    resolution: {integrity: sha512-react-dom}
+    peerDependencies:
+      react: '^19.0.0'
+  zod@3.23.0:
+    resolution: {integrity: sha512-zod}
+  lodash@4.17.1:
+    resolution: {integrity: sha512-1}
+  lodash@4.17.2:
+    resolution: {integrity: sha512-2}
+  lodash@4.17.3:
+    resolution: {integrity: sha512-3}
+  lodash@4.17.4:
+    resolution: {integrity: sha512-4}
+  lodash@4.17.5:
+    resolution: {integrity: sha512-5}
+  lodash@4.17.6:
+    resolution: {integrity: sha512-6}
+  lodash@4.17.7:
+    resolution: {integrity: sha512-7}
+  lodash@4.17.8:
+    resolution: {integrity: sha512-8}
+  lodash@4.17.9:
+    resolution: {integrity: sha512-9}
+  lodash@4.17.10:
+    resolution: {integrity: sha512-10}
+  lodash@4.17.11:
+    resolution: {integrity: sha512-11}
+  lodash@4.17.12:
+    resolution: {integrity: sha512-12}
+  lodash@4.17.13:
+    resolution: {integrity: sha512-13}
+  lodash@4.17.14:
+    resolution: {integrity: sha512-14}
+  lodash@4.17.15:
+    resolution: {integrity: sha512-15}
+  lodash@4.17.16:
+    resolution: {integrity: sha512-16}
+  lodash@4.17.17:
+    resolution: {integrity: sha512-17}
+  lodash@4.17.18:
+    resolution: {integrity: sha512-18}
+  lodash@4.17.19:
+    resolution: {integrity: sha512-19}
+  lodash@4.17.20:
+    resolution: {integrity: sha512-20}
+snapshots:
+  next@15.0.0(react@19.0.0)(react-dom@19.0.0):
+    dependencies:
+      react: 19.0.0
+      react-dom: 19.0.0(react@19.0.0)
+  react@19.0.0: {}
+  react-dom@19.0.0(react@19.0.0):
+    dependencies:
+      react: 19.0.0
+  zod@3.23.0: {}
+  lodash@4.17.1: {}
+  lodash@4.17.2: {}
+  lodash@4.17.3: {}
+  lodash@4.17.4: {}
+  lodash@4.17.5: {}
+  lodash@4.17.6: {}
+  lodash@4.17.7: {}
+  lodash@4.17.8: {}
+  lodash@4.17.9: {}
+  lodash@4.17.10: {}
+  lodash@4.17.11: {}
+  lodash@4.17.12: {}
+  lodash@4.17.13: {}
+  lodash@4.17.14: {}
+  lodash@4.17.15: {}
+  lodash@4.17.16: {}
+  lodash@4.17.17: {}
+  lodash@4.17.18: {}
+  lodash@4.17.19: {}
+  lodash@4.17.20: {}

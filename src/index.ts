@@ -70,24 +70,35 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
   let graph = null;
   let lockfileStatus: LockfileStatus = 'ok';
   let lockfileIncomplete = false;
+  let lockfileDocuments: AuditReport['meta']['lockfileDocuments'];
   if (pmInfo.lock) {
     try {
       const text = await fs.readFile(path.join(o.cwd, pmInfo.lock), 'utf8');
       if (pmInfo.lock === 'package-lock.json') graph = buildGraph(JSON.parse(text), pkg);
       else if (pmInfo.lock === 'pnpm-lock.yaml') graph = buildPnpmGraph(text, pkg);
       else graph = buildYarnGraph(text, pkg);
+      lockfileDocuments = (graph as any)?.pnpmLockMeta?.documents;
       const realPkgs = graph ? [...graph.nodes.values()].filter((n) => n.id !== '' && !n.workspace).length : 0;
       const declaredDirect = ['dependencies','devDependencies','optionalDependencies','peerDependencies'].reduce((a,k)=>a+Object.keys(pkg?.[k]??{}).length,0);
       const transitiveEdges = graph ? [...graph.out.entries()].some(([from, es]) => from !== '' && es.length > 0) : false;
+      const pnpmMeta = (graph as any)?.pnpmLockMeta;
+      const chosenDocPkgs = pnpmMeta ? Math.max(pnpmMeta.chosenPackages ?? 0, pnpmMeta.chosenSnapshots ?? 0) : 0;
+      const otherDocHasMore = pnpmMeta ? pnpmMeta.documents.some((d: any) => !d.chosen && Math.max(d.packages, d.snapshots) > chosenDocPkgs) : false;
+      const coverageLow = pnpmMeta && chosenDocPkgs > 0 ? realPkgs < chosenDocPkgs * 0.9 : false;
       if (realPkgs === 0 && manifestDeclaresDeps(pkg)) {
         lockfileStatus = 'empty';
         lockfileIncomplete = true;
         warnings.unshift(`Lockfile ${pmInfo.lock} parsed but contains zero packages while package.json declares dependencies: results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
         graph = null;
-      } else if (graph && declaredDirect > 0 && (realPkgs < declaredDirect || !transitiveEdges)) {
+      } else if (graph && (declaredDirect > 0 && (realPkgs < declaredDirect || !transitiveEdges) || coverageLow || otherDocHasMore)) {
         lockfileStatus = 'empty';
         lockfileIncomplete = true;
-        warnings.unshift(`Lockfile ${pmInfo.lock} graph looks incomplete (${realPkgs} packages, transitive edges: ${transitiveEdges ? 'yes' : 'no'}, declared direct deps: ${declaredDirect}): results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
+        const reason = coverageLow
+          ? `graph covers ${realPkgs} packages but chosen lockfile document has ${chosenDocPkgs}`
+          : otherDocHasMore
+            ? 'another lockfile document has more packages than the chosen one'
+            : `graph looks incomplete (${realPkgs} packages, transitive edges: ${transitiveEdges ? 'yes' : 'no'}, declared direct deps: ${declaredDirect})`;
+        warnings.unshift(`Lockfile ${pmInfo.lock} ${reason}: results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
         graph = null;
       }
     } catch (e) {
@@ -203,7 +214,7 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     : [];
 
   return {
-    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete, lockfileStatus },
+    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete, lockfileStatus, lockfileDocuments },
     score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, installScripts, redundantOverrides: redundant,
     resolutions: findings, overridesSnippet: snippet, triage, commands, needsReview,
   };
