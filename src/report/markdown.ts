@@ -20,6 +20,7 @@ export function renderMarkdown(r: AuditReport): string {
   const L: string[] = [];
   L.push(`# Dependency Audit Report — ${r.meta.project}`, '', `_Generated ${r.meta.generatedAt} by ${r.meta.tool}${r.meta.offline ? ' (offline mode: no network checks)' : ''}_`, '');
   if (r.meta.lockfileStatus !== 'ok') L.push('> ⚠️ **LOCKFILE INCOMPLETE:** ' + (r.meta.warnings[0] ?? 'Lockfile could not be read; results are partial.'), '');
+  if (r.meta.supportLevel === 'experimental') L.push('> ⚠️ **Support: experimental** (pnpm/yarn/workspace). Verify results before acting.', '');
   L.push(`## Project Health Score: **${scoreText(r)}**`, '');
   if (r.score.breakdown.length) L.push(r.score.breakdown.map((b) => `- ${b.label}: −${b.penalty}`).join('\n'), '');
   L.push('## Production vs Development Risk', '', '| Scope | Packages | Flagged | Critical | High | Med/Low | Deprecated | Abandoned |', '|---|---:|---:|---:|---:|---:|---:|---:|', statRow('prod', r.split.prod), statRow('dev', r.split.dev), '');
@@ -60,7 +61,10 @@ export function renderMarkdown(r: AuditReport): string {
   }
 
   L.push('## Vulnerability & Deprecation Resolution Table', '');
-  if (!r.resolutions.length) L.push(r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : 'No vulnerable, deprecated or abandoned packages found. ✅', '');
+  if (!r.resolutions.length) {
+    const cautious = r.meta.supportLevel !== 'stable' || r.meta.lockfileStatus !== 'ok' || !r.meta.dataComplete;
+    L.push(r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : cautious ? 'No issues found in the analyzed packages (coverage may be incomplete).' : 'No vulnerable, deprecated or abandoned packages found. ✅', '');
+  }
   else {
     const hasWs = r.resolutions.some((x) => x.workspace);
     L.push(hasWs ? '| Workspace | Package | Scope | Confidence | Issue | Root → leaf path | Recommended fix | How it solves the issue |' : '| Package | Scope | Confidence | Issue | Root → leaf path | Recommended fix | How it solves the issue |', hasWs ? '|---|---|---|---|---|---|---|---|' : '|---|---|---|---|---|---|---|');

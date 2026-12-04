@@ -27,8 +27,8 @@ const ctx = (g, extra = {}) => ({
 test('resolutions carry confidence, blast radius and auto tier', async () => {
   const g = buildGraph(lock, pkg);
   const [r] = await resolveFindings([finding()], ctx(g, { unused: new Set(['a']) }));
-  assert.equal(r.tier, 'auto');
-  assert.equal(r.recommendation.tier, 'auto');
+  assert.equal(r.tier, 'review-soon');
+  assert.equal(r.recommendation.tier, 'review-soon');
   assert.equal(r.confidence, 'low');
   assert.equal(r.rootCount, 1);
   assert.deepEqual(r.affectedFiles, ['src/index.ts']);

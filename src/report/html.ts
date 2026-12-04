@@ -46,12 +46,14 @@ code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:12px}.sc
 </style></head><body>
 <h1>Dependency Audit — ${esc(r.meta.project)}</h1><p class="muted">Generated ${esc(r.meta.generatedAt)}</p>
 ${r.meta.lockfileStatus !== 'ok' ? `<p style="padding:12px;border-radius:8px;background:#fff3cd;color:#7a4b00;border:1px solid #ffe69c"><strong>LOCKFILE INCOMPLETE:</strong> ${esc(r.meta.warnings[0] ?? 'Lockfile could not be read; results are partial.')}</p>` : ''}
+${r.meta.supportLevel === 'experimental' ? `<p style="padding:12px;border-radius:8px;background:#fff3cd;color:#7a4b00;border:1px solid #ffe69c"><strong>Support: experimental</strong> (pnpm/yarn/workspace). Verify results before acting.</p>` : ''}
 <div class="score">${r.score.value == null ? 'n/a <small>(incomplete)</small>' : `${r.score.value}/100 <small>(${r.score.grade})</small>`}</div>
 <h2>Prod vs dev risk</h2><table><tr><th>Scope</th><th>Packages</th><th>Flagged</th><th>Critical</th><th>High</th><th>Med/Low</th><th>Deprecated</th><th>Abandoned</th></tr>${stat('prod', r.split.prod)}${stat('dev', r.split.dev)}</table>
 <h2>Unused (${r.unused.length})</h2>${r.unused.length ? `<p><code>${esc(removeCmd(r.meta.packageManager, r.unused.map((u) => u.name)))}</code></p><ul>${r.unused.map((u) => `<li><code>${esc(u.name)}</code> <span class="muted">${esc(u.section)}</span></li>`).join('')}</ul>` : `<p>${r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : 'None ✅'}</p>`}
 <h2>Phantom (${r.phantom.length})</h2>${r.phantom.length ? `<ul>${r.phantom.map((p) => `<li><code>${esc(p.name)}</code> — ${esc(p.files.join(', '))} — <code>${esc(p.command)}</code> <span class="muted">(${p.confidence} confidence)</span></li>`).join('')}</ul>` : `<p>${r.meta.lockfileStatus !== 'ok' ? 'Could not determine (lockfile incomplete).' : 'None ✅'}</p>`}
 <h2>Install scripts (${r.installScripts.length})</h2>${r.installScripts.length ? `<ul>${r.installScripts.map((s) => `<li><code>${esc(s.name)}@${esc(s.version)}</code> <span class="muted">${s.scope}</span></li>`).join('')}</ul>` : '<p>None found in the lockfile. ✅</p>'}
 <h2>Redundant overrides (${r.redundantOverrides.length})</h2>${r.redundantOverrides.length ? `<ul>${r.redundantOverrides.map((o) => `<li><code>${esc(o.key)}: ${esc(o.spec)}</code> — ${o.status}: ${esc(o.reason)}</li>`).join('')}</ul>` : '<p>None ✅</p>'}
+${(()=>{const cautious=r.meta.supportLevel!=='stable'||r.meta.lockfileStatus!=='ok'||!r.meta.dataComplete; return `<p class="muted">${cautious?'No green all-clear for experimental/incomplete runs. ':''}Coverage: analyzed packages shown below.</p>`;})()}
 <h2>Vulnerability &amp; deprecation resolution</h2>
 ${toolbar}
 <div class="scroll"><table id="res"><thead><tr><th>Package</th><th>Scope</th><th>Issue</th><th>Root → leaf path</th><th>Recommended fix</th><th>How it solves the issue</th></tr></thead><tbody>${rows}</tbody></table></div>

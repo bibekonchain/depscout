@@ -218,8 +218,15 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
       .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
     : [];
 
+  const isWorkspace = !!(pkg.workspaces || graph?.workspaceDeps?.length || (graph && [...graph.nodes.values()].some((n)=>n.workspace)));
+  const supportLevel: AuditReport['meta']['supportLevel'] = (pm === 'npm' && pmInfo.lock === 'package-lock.json' && !isWorkspace) ? 'stable' : 'experimental';
+  if (supportLevel === 'experimental') {
+    warnings.unshift(`Support level: experimental (${pm}${isWorkspace ? ', workspace/monorepo' : ''}). Results may be incomplete; verify before acting.`);
+  }
+  const analyzedPkgs = graph ? [...graph.nodes.values()].filter((n) => n.id !== '' && !n.workspace).length : 0;
+  const lockfilePkgs = (graph as any)?.pnpmLockMeta ? Math.max((graph as any).pnpmLockMeta.chosenPackages ?? 0, (graph as any).pnpmLockMeta.chosenSnapshots ?? 0) : analyzedPkgs;
   return {
-    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete, lockfileStatus, lockfileDocuments },
+    meta: { project: pkg.name ?? path.basename(o.cwd), generatedAt: new Date().toISOString(), tool: TOOL, offline: o.offline, packageManager: pm, warnings, filesScanned: scan.filesScanned, dataComplete, lockfileStatus, lockfileDocuments, supportLevel },
     score, split, findings: rawFindings, unused: scan.unused, phantom: scan.phantom, installScripts, redundantOverrides: redundant,
     resolutions: findings, overridesSnippet: snippet, triage, commands, needsReview,
   };

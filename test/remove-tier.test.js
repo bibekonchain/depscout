@@ -29,3 +29,13 @@ test('unused removal is review-soon when package is peer dep of installed packag
   assert.equal(r.tier, 'review-soon');
   assert.match(r.recommendation.title, /Verify before removing/);
 });
+
+test('unused removal is review-soon even when unambiguous', async () => {
+  const pkg = { name: 'root', dependencies: { a: '^1.0.0' } };
+  const lock = { lockfileVersion: 3, packages: { '': { name:'root', dependencies:{a:'^1.0.0'} }, 'node_modules/a': { name:'a', version:'1.0.0' } } };
+  const g = buildGraph(lock, pkg);
+  const finding = { key:'a@1.0.0', name:'a', version:'1.0.0', scope:'prod', nodeIds:['node_modules/a'], issues:[{kind:'abandoned',id:'abandoned',severity:'LOW',summary:'old',fixedVersions:[]}], confidence:'low' };
+  const rows = await resolveFindings([finding], { graph:g, registry:null, osv:null, depsdev:null, vulnDb:new Map(), opts:{maxRoots:6,alternatives:false,maxAgeYears:2}, unused:new Set(['a']), affectedFiles:{}, pm:'npm' });
+  assert.equal(rows[0].tier,'review-soon');
+  assert.match(rows[0].recommendation.title,/Verify before removing/);
+});
