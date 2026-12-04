@@ -220,6 +220,7 @@ export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o:
   }
 
   const ignore = new Set(o.ignore);
+  const anyJsxTsx = [...tsByWs.values()].some(Boolean) || files.some((f) => /\.[cm]?[jt]sx$/.test(f.rel));
   const isUsedInWs = (dep: string, ws: { dir: string; pkg: any; declared: Map<string, string> }): boolean => {
     const key = ws.dir;
     const used = usedByWs.get(key) ?? new Set();
@@ -229,7 +230,10 @@ export async function scanProject(cwd: string, pkg: any, graph: Graph | null, o:
     if (ws.pkg.peerDependencies?.[dep]) return true;
     if (graph?.peers.has(dep)) return true;
     const t = typesTarget(dep);
-    if (t && (used.has(t) || ignore.has(t))) return true;
+    if (t) {
+      if (used.has(t) || ignore.has(t)) return true;
+      if ((t === 'react' || t === 'react-dom') && anyJsxTsx) return true;
+    }
     if (dep === '@types/node' && (nodeBuiltin || hasTs)) return true;
     if (dep === 'typescript' && (hasTs || tsconfigCache.get(key))) return true;
     return false;
