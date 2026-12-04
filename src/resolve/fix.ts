@@ -179,7 +179,8 @@ async function findOverride(ctx: FixCtx, f: Finding, bad: Bad): Promise<Override
   const blockers: OverrideOpt['blockers'] = [];
   for (const id of f.nodeIds) for (const e of ctx.graph.inn.get(id) ?? []) {
     if (!semver.validRange(e.range) || semver.satisfies(pick, e.range)) continue;
-    blockers.push({ parent: e.from === '' ? '(your package.json)' : ctx.graph.nodes.get(e.from)!.name, range: e.range, direct: e.from === '' });
+    const parentNode = e.from === '' ? null : ctx.graph.nodes.get(e.from);
+    blockers.push({ parent: e.from === '' ? '(your package.json)' : (parentNode?.name ?? '(unknown)'), range: e.range, direct: e.from === '' });
   }
   return { version: pick, major: major(pick) !== major(f.version), blockers };
 }
