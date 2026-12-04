@@ -194,8 +194,10 @@ export function buildPnpmGraph(text: string, pkg: any): Graph {
   }
 
   for (const n of Object.keys(pkg.peerDependencies ?? {})) peers.add(n);
-  const g = finalizeGraph(nodes, edges, rootEdges, peers);
+  const warnings: string[] = [];
+  const g = finalizeGraph(nodes, edges, rootEdges, peers, warnings);
   g.workspaceDeps = workspaceDeps;
   g.pnpmLockMeta = { documents: lockfileDocuments, chosenIndex: chosen.i, chosenPackages: chosen.info.packages, chosenSnapshots: chosen.info.snapshots };
+  (g as any).__warnings = warnings;
   return g;
 }

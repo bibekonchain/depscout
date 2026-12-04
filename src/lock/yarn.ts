@@ -161,5 +161,8 @@ export function buildYarnGraph(text: string, pkg: any): Graph {
   }
 
   for (const n of Object.keys(pkg.peerDependencies ?? {})) peers.add(n);
-  return finalizeGraph(nodes, edges, rootEdges, peers);
+  const warnings: string[] = [];
+  const g = finalizeGraph(nodes, edges, rootEdges, peers, warnings);
+  (g as any).__warnings = warnings;
+  return g;
 }

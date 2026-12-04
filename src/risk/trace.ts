@@ -13,15 +13,19 @@ export function traceToRoots(graph: Graph, leafIds: string[]): TracePath[] {
   for (let qi = 0; qi < queue.length; qi++) {
     const cur = queue[qi];
     const root = graph.roots.get(cur);
-    if (root && !found.has(root.id)) {
-      const chain: TraceStep[] = [{ node: graph.nodes.get(cur)!, depName: root.name, via: root.kind }];
+    const curNode = graph.nodes.get(cur);
+    if (root && curNode && !found.has(root.id)) {
+      const chain: TraceStep[] = [{ node: curNode, depName: root.name, via: root.kind }];
       let at = cur, e = next.get(at);
+      let broken = false;
       while (e) {
-        chain.push({ node: graph.nodes.get(e.to)!, depName: e.name, via: e.kind });
+        const toNode = graph.nodes.get(e.to);
+        if (!toNode) { broken = true; break; }
+        chain.push({ node: toNode, depName: e.name, via: e.kind });
         at = e.to;
         e = next.get(at);
       }
-      found.set(root.id, { root, chain });
+      if (!broken) found.set(root.id, { root, chain });
     }
     for (const e of graph.inn.get(cur) ?? []) {
       if (e.from === '' || next.has(e.from)) continue;

@@ -38,13 +38,22 @@ export function normBin(bin: unknown, name: string): Record<string, string> {
 const push = (m: Map<string, GEdge[]>, k: string, e: GEdge) => { (m.get(k) ?? m.set(k, []).get(k)!).push(e); };
 
 /** Shared graph finalisation used by every lockfile parser. */
-export function finalizeGraph(nodes: Map<string, GNode>, edges: GEdge[], rootEdges: RootEdge[], peers: Set<string>): Graph {
+export function finalizeGraph(nodes: Map<string, GNode>, edges: GEdge[], rootEdges: RootEdge[], peers: Set<string>, warnings: string[] = []): Graph {
+  const rootNode = nodes.get('') ?? { id: '', name: '(root)', version: '0.0.0', scope: 'dev' as const, bin: {}, workspace: false };
+  if (!nodes.has('')) nodes.set('', rootNode);
   const out = new Map<string, GEdge[]>();
   const inn = new Map<string, GEdge[]>();
-  for (const e of edges) { push(out, e.from, e); push(inn, e.to, e); }
+  for (const e of edges) {
+    if (!nodes.has(e.to)) { warnings.push(`Skipped lockfile edge ${e.from || '(root)'} -> ${e.name} (${e.to}): target node missing.`); continue; }
+    if (e.from !== '' && !nodes.has(e.from)) { warnings.push(`Skipped lockfile edge ${e.from} -> ${e.name} (${e.to}): source node missing.`); continue; }
+    push(out, e.from, e); push(inn, e.to, e);
+  }
 
   const roots = new Map<string, RootDep>();
-  for (const r of rootEdges) if (!roots.has(r.to)) roots.set(r.to, { id: r.to, name: r.name, range: r.range, kind: r.kind });
+  for (const r of rootEdges) {
+    if (!nodes.has(r.to)) { warnings.push(`Skipped root edge ${r.name} (${r.to}): target node missing.`); continue; }
+    if (!roots.has(r.to)) roots.set(r.to, { id: r.to, name: r.name, range: r.range, kind: r.kind });
+  }
 
   const reach = (starts: string[]) => {
     const seen = new Set(starts);
@@ -62,7 +71,9 @@ export function finalizeGraph(nodes: Map<string, GNode>, edges: GEdge[], rootEdg
     n.scope = prod.has(n.id) ? 'prod' : 'dev';
     (byName.get(n.name) ?? byName.set(n.name, []).get(n.name)!).push(n);
   }
-  return { nodes, out, inn, roots, byName, peers };
+  const g: Graph = { nodes, out, inn, roots, byName, peers };
+  (g as any).__warnings = warnings;
+  return g;
 }
 
 /** Parses package-lock.json (v2/v3) into a prod/dev-classified dependency graph. */
@@ -122,5 +133,8 @@ export function buildGraph(lock: any, pkg: any): Graph {
   }
 
   for (const n of Object.keys(pkg.peerDependencies ?? {})) peers.add(n);
-  return finalizeGraph(nodes, edges, rootEdges, peers);
+  const warnings: string[] = [];
+  const g = finalizeGraph(nodes, edges, rootEdges, peers, warnings);
+  (g as any).__warnings = warnings;
+  return g;
 }

@@ -1,0 +1,1 @@
+{"name":"root","private":true,"dependencies":{"@acme/a":"workspace:*"}}

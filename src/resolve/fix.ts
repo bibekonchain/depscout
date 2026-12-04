@@ -199,16 +199,18 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
 
   const sorted = [...findings].sort((a, b) => maxSev(b) - maxSev(a) || a.name.localeCompare(b.name));
   await mapLimit(sorted, 6, async (f) => {
+    try {
     const paths = traceToRoots(ctx.graph, f.nodeIds);
     const bad = makeBad(f, ctx);
-    const ovr = await findOverride(ctx, f, bad);
+    const ovr = await findOverride(ctx, f, bad).catch(() => null);
     const used = paths.slice(0, ctx.opts.maxRoots);
     const extra = paths.length - used.length;
     const multiMajor = new Set((ctx.graph.byName.get(f.name) ?? []).map((n) => major(n.version))).size > 1;
 
     for (const p of used) {
       const root = p.root;
-      const rootNode = p.chain[0].node;
+      const rootNode = p.chain[0]?.node;
+      if (!rootNode) continue;
       const steps = p.chain.slice(1);
       const hops = steps.map((s) => s.depName);
       const opts: Recommendation[] = [];
@@ -302,6 +304,16 @@ export async function resolveFindings(findings: Finding[], ctx: FixCtx): Promise
         path: formatPath(p.chain), rootDep: root.name, rootKind: root.kind, extraRoots: extra, rootCount: paths.length,
         confidence: f.confidence, affectedFiles: ctx.affectedFiles[root.name] ?? [], recommendation: best, tier,
         note: f.note,
+      });
+    }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      ((ctx as any).warnings ?? []).push(`Could not resolve fix for ${f.name}@${f.version}: ${msg}`);
+      rows.push({
+        name: f.name, version: f.version, scope: f.scope, issues: f.issues, path: [f.name + '@' + f.version],
+        rootDep: f.name, rootKind: 'prod', extraRoots: 0, rootCount: 0, confidence: f.confidence, affectedFiles: [],
+        recommendation: { type: 'manual', rank: 9, title: `Investigate ${f.name}@${f.version}`, command: '—', explanation: `Automatic resolution failed: ${msg}`, others: [], safe: false, tier: 'investigate' },
+        tier: 'investigate', note: f.note,
       });
     }
   }, (d, t) => progress('resolving fixes', d, t));

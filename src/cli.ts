@@ -33,6 +33,7 @@ const program = new Command()
   .option('--strict', 'exit 2 when OSV/registry data is incomplete')
   .option('-q, --quiet', 'only print the final summary')
   .addOption(new Option('--timing', 'print per-phase durations to stderr').hideHelp())
+  .addOption(new Option('--debug', 'print stack traces on unexpected errors').hideHelp())
   .addOption(new Option('--fail-on-vuln <level>', 'exit 1 if a vulnerability at/above this severity exists').choices(['critical', 'high', 'medium', 'low', 'none']).default('high'))
   .addOption(new Option('--fail-on-hygiene <kind>', 'exit 1 on hygiene findings (deprecated, abandoned, unused, phantom, overrides)').choices(['deprecated', 'abandoned', 'unused', 'phantom', 'overrides', 'none']).default('none'))
   .addOption(new Option('--fail-on <level>', 'alias for --fail-on-vuln').choices(['critical', 'high', 'medium', 'low', 'none']).hideHelp());
@@ -76,4 +77,10 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error(pc.red(`dep-check failed: ${e instanceof Error ? e.message : e}`)); process.exit(2); });
+main().catch((e) => {
+  const debug = process.argv.includes('--debug');
+  const msg = e instanceof Error ? e.message : String(e);
+  console.error(pc.red(`dep-check failed: ${msg}`));
+  if (debug && e instanceof Error && e.stack) console.error(e.stack);
+  process.exit(2);
+});

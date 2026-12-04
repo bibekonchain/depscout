@@ -165,17 +165,22 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
     split = computeSplit(risk.findings, risk.totals);
     const direct = new Set([...graph.roots.values()].map((r) => r.name));
     score = computeScore(risk.findings, scan.unused, scan.phantom, redundant, direct);
+    const graphWarnings = ((graph as any).__warnings ?? []) as string[];
+    for (const gw of graphWarnings) warnings.push(gw);
     const actionable = risk.findings.filter((f) => isActionableFinding(f, graph!, o.allAbandoned));
     const hidden = risk.findings.length - actionable.length;
     if (hidden > 0) warnings.push(`${hidden} transitive package(s) flagged only as "no release in ${o.maxAgeYears}+ years" are in the stats only: not scored or listed as actionable risk; use --all-abandoned to include them.`);
     if (actionable.length) {
       info(`Resolving fixes for ${actionable.length} flagged packages…`);
+      const resolveWarnings: string[] = [];
       findings = await T.time('resolve', () => resolveFindings(actionable, {
         unused: new Set(scan.unused.map((u) => u.name)),
         affectedFiles: scan.usageFiles,
         graph, registry, osv, depsdev, vulnDb: risk.vulnDb, pm,
         opts: { maxRoots: o.maxRoots, alternatives: o.alternatives && !o.offline, maxAgeYears: o.maxAgeYears },
-      }));
+        warnings: resolveWarnings,
+      } as any));
+      if (resolveWarnings.length) { dataComplete = false; for (const rw of resolveWarnings) warnings.push(rw); }
       for (const r of findings) {
         const ws = wsByDep.get(r.name);
         if (ws?.length === 1) r.workspace = ws[0];
