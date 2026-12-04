@@ -77,10 +77,17 @@ export async function runAudit(o: AuditOptions): Promise<AuditReport> {
       else if (pmInfo.lock === 'pnpm-lock.yaml') graph = buildPnpmGraph(text, pkg);
       else graph = buildYarnGraph(text, pkg);
       const realPkgs = graph ? [...graph.nodes.values()].filter((n) => n.id !== '' && !n.workspace).length : 0;
+      const declaredDirect = ['dependencies','devDependencies','optionalDependencies','peerDependencies'].reduce((a,k)=>a+Object.keys(pkg?.[k]??{}).length,0);
+      const transitiveEdges = graph ? [...graph.out.entries()].some(([from, es]) => from !== '' && es.length > 0) : false;
       if (realPkgs === 0 && manifestDeclaresDeps(pkg)) {
         lockfileStatus = 'empty';
         lockfileIncomplete = true;
         warnings.unshift(`Lockfile ${pmInfo.lock} parsed but contains zero packages while package.json declares dependencies: results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
+        graph = null;
+      } else if (graph && declaredDirect > 0 && (realPkgs < declaredDirect || !transitiveEdges)) {
+        lockfileStatus = 'empty';
+        lockfileIncomplete = true;
+        warnings.unshift(`Lockfile ${pmInfo.lock} graph looks incomplete (${realPkgs} packages, transitive edges: ${transitiveEdges ? 'yes' : 'no'}, declared direct deps: ${declaredDirect}): results are incomplete. Run \`${installCmd(pm)}\` to regenerate it.`);
         graph = null;
       }
     } catch (e) {
